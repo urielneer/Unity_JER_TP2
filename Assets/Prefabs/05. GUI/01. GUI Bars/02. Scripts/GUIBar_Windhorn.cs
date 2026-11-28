@@ -3,6 +3,10 @@ using UnityEngine;
 public class GUIBar_Windhorn : GUIBar
 {
     #region    Variables
+        private bool Bool_IsEnemyHiding;
+        public bool IsEnemyHiding => Bool_IsEnemyHiding;
+        private bool Bool_WasWindhornUsed;
+        public bool WasWindhornUsed => Bool_WasWindhornUsed;
     #endregion Variables
     #region    Methods
         #region    Unity Methods
@@ -25,7 +29,6 @@ public class GUIBar_Windhorn : GUIBar
             #pragma warning restore CS1998
             {
                 base.OnUpdate(Flt_DT);
-                // Variables //
             }
         #endregion Override Methods
         #region    Custom Methods
@@ -33,22 +36,44 @@ public class GUIBar_Windhorn : GUIBar
                 public override void Increase()
                 {
                     base.Increase();
-                    R_Flt_Current += MasterManager.Instance.CharacterManager.WindhornRegen;
+                    if (R_Flt_Current >= 0)
+                    {
+                        ResetAnimBooleans(0); // -1: None / 0: IsEnemyHiding / 1: WasWindhornUsed / 2: ??? //
+                        R_Flt_Current += MasterManager.Instance.CharacterManager.WindhornRegen;
+                    }
+                    else
+                        ResetAnimBooleans(-1); // -1: None / 0: IsEnemyHiding / 1: WasWindhornUsed / 2: ??? //
                 }
                 public override void Reduce()
                 {
                     base.Reduce();
-                    R_Flt_Current -= I_Flt_Max;
+                    R_Flt_Current = 0;
+                    ResetAnimBooleans(1); // -1: None / 0: IsEnemyHiding / 1: WasWindhornUsed / 2: ??? //
                 }
             #endregion Bar
             #region    Animation
                 public override void AnimOver()
                 {
                     base.AnimOver();
+                    ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
+                    UpdateAnimator();
                 }
                 public void WindhornEmptyOver()
                 {
 
+                }
+                public override void ResetAnimBooleans(int Int_Input) // -1: None / 0: IsEnemyHiding / 1: WasWindhornUsed / 2: ??? //
+                {
+                    Bool_IsEnemyHiding = (Int_Input == 0) ?
+                                        true : false;
+                    Bool_WasWindhornUsed    = (Int_Input == 1) ?
+                                        true : false;
+                }
+                public override void UpdateAnimator()
+                {
+                    I_Anim_Bar.SetBool("IsEnemyHiding", Bool_IsEnemyHiding);
+                    I_Anim_Bar.SetBool("WasWindhornUsed", Bool_WasWindhornUsed);
+                    base.UpdateAnimator();  
                 }
             #endregion Animation
         #endregion Custom Methods

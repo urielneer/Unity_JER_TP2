@@ -2046,15 +2046,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8080201590198811374, guid: 917223d98f354a0419d6f0ca1a92cbe7, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.4509804
+      value: 0.5411765
       objectReference: {fileID: 0}
     - target: {fileID: 8080201590198811374, guid: 917223d98f354a0419d6f0ca1a92cbe7, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.35261315
+      value: 0.44452736
       objectReference: {fileID: 0}
     - target: {fileID: 8080201590198811374, guid: 917223d98f354a0419d6f0ca1a92cbe7, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 4285726810
+      value: 4287234161
       objectReference: {fileID: 0}
     - target: {fileID: 8105845182135649300, guid: 917223d98f354a0419d6f0ca1a92cbe7, type: 3}
       propertyPath: m_AnchorMax.y

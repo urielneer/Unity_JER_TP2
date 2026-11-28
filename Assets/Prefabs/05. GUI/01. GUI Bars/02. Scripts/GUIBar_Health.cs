@@ -3,6 +3,12 @@ using UnityEngine;
 public class GUIBar_Health : GUIBar
 {
     #region    Variables
+        private bool Bool_IsDead;
+        public bool IsDead => Bool_IsDead;
+        private bool Bool_IsDamaged;
+        public bool IsDamaged => Bool_IsDamaged;
+        private bool Bool_IsHealing;
+        public bool IsHealing => Bool_IsHealing;
     #endregion Variables
     #region    Methods
         #region    Unity Methods
@@ -17,6 +23,7 @@ public class GUIBar_Health : GUIBar
             #pragma warning restore CS1998
             {
                 I_Flt_Max = MasterManager.Instance.CharacterManager.MaxHealth;
+                Bool_IsDead = false;
                 base.OnStartUp();
                 // Variables //
             }
@@ -32,18 +39,51 @@ public class GUIBar_Health : GUIBar
                 public override void Increase()
                 {
                     base.Increase();
-                    R_Flt_Current += MasterManager.Instance.CharacterManager.HealthRegen;
+                    if (R_Flt_Current > 0)
+                    {
+                        R_Flt_Current += MasterManager.Instance.CharacterManager.HealthRegen;
+                        ResetAnimBooleans(2); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
+                    }
+                    else
+                        ResetAnimBooleans(1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
+                     UpdateAnimator();
                 }
                 public override void Reduce()
                 {
                     base.Reduce();
                     R_Flt_Current -= MasterManager.Instance.CharacterManager.Damage;
+                    if (R_Flt_Current > 0)
+                        ResetAnimBooleans(0); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
+                    else
+                    {
+                        ResetAnimBooleans(1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
+                        R_Flt_Current = 0;
+                    }
+                     UpdateAnimator();
                 }
             #endregion Bar
             #region    Animation
                 public override void AnimOver()
                 {
                     base.AnimOver();
+                    ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
+                    UpdateAnimator();
+                }
+                public override void ResetAnimBooleans(int Int_Input) // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
+                {
+                    Bool_IsDamaged = (Int_Input == 0) ?
+                                        true : false;
+                    Bool_IsDead    = (Int_Input == 1) ?
+                                        true : false;
+                    Bool_IsHealing = (Int_Input == 2) ?
+                                        true : false;
+                }
+                public override void UpdateAnimator()
+                {
+                    I_Anim_Bar.SetBool("IsDamaged", Bool_IsDamaged);
+                    I_Anim_Bar.SetBool("IsDead"   , Bool_IsDead);
+                    I_Anim_Bar.SetBool("IsHealing", Bool_IsHealing);
+                    base.UpdateAnimator();  
                 }
             #endregion Animation
         #endregion Custom Methods

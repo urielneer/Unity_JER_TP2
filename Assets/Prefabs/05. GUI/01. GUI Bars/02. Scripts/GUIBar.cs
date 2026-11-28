@@ -6,6 +6,7 @@ public class GUIBar : MonoBehaviour
     #region    Variables   
         [Header(" Animator Settings")]
             [SerializeField] Animator _animator;
+            protected Animator I_Anim_Bar;
         [Space(10)]
         [Header(" Bar Settings")]
             [SerializeField] Slider _bar;
@@ -30,6 +31,7 @@ public class GUIBar : MonoBehaviour
                 // Variables //
                     R_Flt_Current = I_Flt_Max;
                     I_Slider_Bar.highValue = I_Flt_Max;
+                    I_Anim_Bar = _animator;
             }
             #pragma warning disable CS1998
             public async virtual void OnUpdate(float Flt_DT)
@@ -56,6 +58,16 @@ public class GUIBar : MonoBehaviour
                 public virtual void AnimOver()
                 {
 
+                }
+                public virtual void ResetAnimBooleans(int Int_Input) // -1: None / 0: ??? / 1: ??? / 2: ??? / 3: ??? //
+                {
+                }
+                public virtual void UpdateAnimator()
+                {
+                    // Proceed //
+                        I_Anim_Bar.speed = 0f;
+                        I_Anim_Bar.Update(0f);
+                        I_Anim_Bar.speed = 1f;
                 }
             #endregion Animation
         #endregion Custom Methods
