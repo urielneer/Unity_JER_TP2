@@ -1020,6 +1020,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6eb3aa5afe6c0e14f9a2599fadffcb8a, type: 3}
+--- !u!114 &3549874791826247890 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3030528320631431385, guid: 6eb3aa5afe6c0e14f9a2599fadffcb8a, type: 3}
+  m_PrefabInstance: {fileID: 1967273843254210571}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6889846eeece98640a171e0d1aa90d10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GUIBar_Windhorn
 --- !u!4 &4899207121484432688 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6390699991143380283, guid: 6eb3aa5afe6c0e14f9a2599fadffcb8a, type: 3}
@@ -1094,9 +1105,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9094603341740400902}
     - target: {fileID: 5461316656594389616, guid: d3c34f139bfaf0944adb165a95eefd07, type: 3}
+      propertyPath: _healthBar
+      value: 
+      objectReference: {fileID: 5611955428199917146}
+    - target: {fileID: 5461316656594389616, guid: d3c34f139bfaf0944adb165a95eefd07, type: 3}
       propertyPath: _bulletCount
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 5461316656594389616, guid: d3c34f139bfaf0944adb165a95eefd07, type: 3}
+      propertyPath: _windhornBar
+      value: 
+      objectReference: {fileID: 3549874791826247890}
     - target: {fileID: 5461316656594389616, guid: d3c34f139bfaf0944adb165a95eefd07, type: 3}
       propertyPath: _movementSpeed
       value: 1
@@ -1667,6 +1686,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9054550546546902707, guid: ae1957e35066725439a86af33720a297, type: 3}
   m_PrefabInstance: {fileID: 5531186971981736627}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5611955428199917146 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 81929577878981865, guid: ae1957e35066725439a86af33720a297, type: 3}
+  m_PrefabInstance: {fileID: 5531186971981736627}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15c628ef608970a448df4b1ff0fc5bb1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GUIBar_Health
 --- !u!1001 &6062364023964728995
 PrefabInstance:
   m_ObjectHideFlags: 0
