@@ -76,17 +76,6 @@ public class LiveOpsManager : BaseManager<CharacterManager>
             {
                 // Singleton Operations //
                     base.Awake();
-                    OnStartUp();
-            }
-        #endregion Unity Methods
-        #region    Override Methods
-            #pragma warning disable CS1998
-            public async override void OnStartUp()
-            #pragma warning restore CS1998
-            {
-                // Resume Base //
-                    base.OnStartUp();
-                // Variables //
                     IO_Flt_MaxHealth = _maxHealth;
                     IO_Flt_HealthRegen = _healthRegen;
                     IO_Flt_Damage = _damage;
@@ -99,6 +88,29 @@ public class LiveOpsManager : BaseManager<CharacterManager>
                     IO_FltA1_AnimationSpeed = _animationSpeed;
                     IO_Flt_RelocationWait = _relocationWait;
                     IO_Flt_ShootoutWait = _shootoutWait;
+                    OnStartUp();
+            }
+        #endregion Unity Methods
+        #region    Override Methods
+            #pragma warning disable CS1998
+            public async override void OnStartUp()
+            #pragma warning restore CS1998
+            {
+                // Resume Base //
+                    IO_Flt_MaxHealth = _maxHealth;
+                    IO_Flt_HealthRegen = _healthRegen;
+                    IO_Flt_Damage = _damage;
+                    IO_Flt_MaxWindhorn = _maxWindhorn;
+                    IO_Flt_WindhornRegen = _windhornRegen;
+                    IO_Flt_WindhornSpoil = _windhornSpoil;
+                    IO_Flt_WindhornDelay = _WindhornDelay;
+                    IO_FltA1_PowerUpSpeedLimits = _powerUpSpeedLimits;
+                    IO_FltA1_PowerUpLifeLimits = _powerUpLifeLimits;
+                    IO_FltA1_AnimationSpeed = _animationSpeed;
+                    IO_Flt_RelocationWait = _relocationWait;
+                    IO_Flt_ShootoutWait = _shootoutWait;
+                    base.OnStartUp();
+                // Variables //
 
         //MasterManager.Instance.CharacterManager.LiveOpsRequest(IO_Flt_MaxHealth, IO_Flt_HealthRegen, IO_Flt_Damage, IO_Flt_MaxWindhorn, IO_Flt_WindhornRegen, IO_Flt_WindhornSpoil, IO_Flt_WindhornDelay, IO_FltA1_AnimationSpeed);
             }

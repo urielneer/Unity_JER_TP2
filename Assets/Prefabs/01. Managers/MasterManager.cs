@@ -95,7 +95,8 @@ public class MasterManager : BaseManager<MasterManager>
                     I_Ctm_IMgr_InputManager    = _inputManager;
                     I_Ctm_AMgr_AudioManager    = _audioManager;
                     I_Ctm_LOMgr_LiveOpsManager = _liveOpsManager;
-            }
+        Debug.Log(LiveOpsManager.MaxHealth);
+    }
             private void Start()
             {
                 //OnStartUp();
@@ -121,11 +122,11 @@ public class MasterManager : BaseManager<MasterManager>
                     base.OnStartUp();
                 // Start Up Sub-Managers //
                     // Start //
+                        if (I_Ctm_LOMgr_LiveOpsManager != null) I_Ctm_LOMgr_LiveOpsManager.OnStartUp(); // Import Live Ops Values? //
                         if (I_Ctm_AMgr_AudioManager    != null) I_Ctm_AMgr_AudioManager.OnStartUp();   // Setup Audio //
+                        if (I_Ctm_NMgr_NetworkManager  != null) I_Ctm_NMgr_NetworkManager.OnStartUp(); // Set Nework status On (If It's Off) //
                         if (I_Ctm_IMgr_InputManager    != null) I_Ctm_IMgr_InputManager.OnStartUp();   // Set Key Actions //
                         if (I_Ctm_MnMgr_MenuManager    != null) I_Ctm_MnMgr_MenuManager.OnStartUp();   // Set Menu Up //
-                        if (I_Ctm_NMgr_NetworkManager  != null) I_Ctm_NMgr_NetworkManager.OnStartUp(); // Set Nework status On (If It's Off) //
-                        if (I_Ctm_LOMgr_LiveOpsManager != null) I_Ctm_LOMgr_LiveOpsManager.OnStartUp(); // Import Live Ops Values? //
 //-//                        if (I_Ctm_MpMgr_MapManager    != null) I_Ctm_MpMgr_MapManager.OnStartUp();    // Create/Load Map //
                     // Await - Resume Startup //
 //-//                         R_Bool_StartupCompleted = await R_Bool_StartupAwait.Task;

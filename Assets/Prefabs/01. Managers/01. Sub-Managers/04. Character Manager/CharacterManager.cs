@@ -14,21 +14,21 @@ public class CharacterManager : BaseManager<CharacterManager>
 {
     #region    Variables
         [Header(" LiveOps")]
-            float IO_Flt_MaxHealth;
+            float IO_Flt_MaxHealth = 1f;
             public float MaxHealth => IO_Flt_MaxHealth;
-            float IO_Flt_HealthRegen;
+            float IO_Flt_HealthRegen = 1f;
             public float HealthRegen => IO_Flt_HealthRegen;
-            float IO_Flt_Damage;
+            float IO_Flt_Damage = 1f;
             public float Damage => IO_Flt_Damage;
-            float IO_Flt_MaxWindhorn;
+            float IO_Flt_MaxWindhorn = 1f;
             public float MaxWindhorn => IO_Flt_MaxWindhorn;
-            float IO_Flt_WindhornRegen;
+            float IO_Flt_WindhornRegen = 1f;
             public float WindhornRegen => IO_Flt_WindhornRegen;
-            float IO_Flt_WindhornSpoil;
+            float IO_Flt_WindhornSpoil = 1f;
             public float WindhornSpoil => IO_Flt_WindhornSpoil;
-            float IO_Flt_WindhornDelay;
+            float IO_Flt_WindhornDelay = 1f;
             public float WindhornDelay => IO_Flt_WindhornDelay;
-            float[] IO_FltA1_AnimationSpeed;
+            float[] IO_FltA1_AnimationSpeed = { 1f, 1f };
             public float[] AnimationSpeed => IO_FltA1_AnimationSpeed;
         [Space(10)]
         [Header(" Manager Settings")]
@@ -78,8 +78,21 @@ public class CharacterManager : BaseManager<CharacterManager>
                         case 0:
                         break;
                         case 1: // Level //
+                            LiveOpsRequest
+                            (
+                                MasterManager.Instance.LiveOpsManager.MaxHealth,
+                                MasterManager.Instance.LiveOpsManager.HealthRegen,
+                                MasterManager.Instance.LiveOpsManager.Damage,
+                                MasterManager.Instance.LiveOpsManager.MaxWindhorn,
+                                MasterManager.Instance.LiveOpsManager.WindhornRegen,
+                                MasterManager.Instance.LiveOpsManager.WindhornSpoil,
+                                MasterManager.Instance.LiveOpsManager.WindhornDelay,
+                                MasterManager.Instance.LiveOpsManager.AnimationSpeed
+                            );
                             ((PlayerCharacter)  IO_Ctm_BP_OwnPlayer).OnStartUp();
                             ((EnemyCharacter) IO_Ctm_BP_EnemyPlayer).OnStartUp();
+                            ((PlayerCharacter)  IO_Ctm_BP_OwnPlayer).HealthBar.OnStartUp();
+                            ((PlayerCharacter)  IO_Ctm_BP_OwnPlayer).WindhornBar.OnStartUp();
                         break;
                     }
             }
@@ -95,17 +108,6 @@ public class CharacterManager : BaseManager<CharacterManager>
                         case 1: // Level //
                             ((EnemyCharacter) IO_Ctm_BP_EnemyPlayer).OnUpdate(Flt_DT);
                             ((PlayerCharacter) IO_Ctm_BP_OwnPlayer).OnUpdate(Flt_DT);
-                            LiveOpsRequest
-                            (
-                                MasterManager.Instance.LiveOpsManager.MaxHealth,
-                                MasterManager.Instance.LiveOpsManager.HealthRegen,
-                                MasterManager.Instance.LiveOpsManager.Damage,
-                                MasterManager.Instance.LiveOpsManager.MaxWindhorn,
-                                MasterManager.Instance.LiveOpsManager.WindhornRegen,
-                                MasterManager.Instance.LiveOpsManager.WindhornSpoil,
-                                MasterManager.Instance.LiveOpsManager.WindhornDelay,
-                                MasterManager.Instance.LiveOpsManager.AnimationSpeed
-                            );
                         break;
                     }
             }

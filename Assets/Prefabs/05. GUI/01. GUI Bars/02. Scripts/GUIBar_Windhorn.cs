@@ -20,9 +20,13 @@ public class GUIBar_Windhorn : GUIBar
             public async override void OnStartUp()
             #pragma warning restore CS1998
             {
-                base.OnStartUp();
+                Debug.Log(LiveOpsManager.Instance.MaxHealth);
+                Debug.Log(MasterManager.Instance.CharacterManager.MaxHealth);
                 I_Flt_Max = MasterManager.Instance.CharacterManager.MaxHealth;
                 R_Flt_Current = 0;
+                base.OnStartUp();
+                ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
+                UpdateAnimator();
                 // Variables //
             }
             #pragma warning disable CS1998
@@ -33,8 +37,8 @@ public class GUIBar_Windhorn : GUIBar
                 
                 if (((EnemyCharacter)(MasterManager.Instance.CharacterManager.EnemyPlayer)).IsHiding)
                     Increase();
-                base.OnStartUp();
                 ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
+                UpdateAnimator();
             }
         #endregion Override Methods
         #region    Custom Methods
@@ -49,12 +53,14 @@ public class GUIBar_Windhorn : GUIBar
                     }
                     else
                         ResetAnimBooleans(-1); // -1: None / 0: IsEnemyHiding / 1: WasWindhornUsed / 2: ??? //
+                    UpdateAnimator();
                 }
                 public override void Reduce()
                 {
                     base.Reduce();
                     R_Flt_Current = 0;
                     ResetAnimBooleans(1); // -1: None / 0: IsEnemyHiding / 1: WasWindhornUsed / 2: ??? //
+                    UpdateAnimator();
                 }
             #endregion Bar
             #region    Animation
