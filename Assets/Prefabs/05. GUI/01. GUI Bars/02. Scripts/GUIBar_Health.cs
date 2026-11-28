@@ -60,6 +60,7 @@ public class GUIBar_Health : GUIBar
                     {
                         ResetAnimBooleans(1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
                         R_Flt_Current = 0;
+                        Debug.Log("Ded");
                     }
                      UpdateAnimator();
                 }
