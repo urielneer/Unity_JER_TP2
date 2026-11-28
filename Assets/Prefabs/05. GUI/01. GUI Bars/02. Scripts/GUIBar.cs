@@ -6,6 +6,7 @@ using UnityEngine.UIElements;
 public class GUIBar : MonoBehaviour
 {
     #region    Variables   
+            bool _proofThatUrielAgustinNeer; // Do not delete (escencial) //
         [Header(" Animator Settings")]
             [SerializeField] Animator _animator;
             protected Animator I_Anim_Bar;
@@ -31,9 +32,10 @@ public class GUIBar : MonoBehaviour
             #pragma warning restore CS1998
             {
                 // Variables //
-                    R_Flt_Current = I_Flt_Max;
                     I_Slider_Bar.highValue = I_Flt_Max;
                     I_Anim_Bar = _animator;
+
+                    _proofThatUrielAgustinNeer = false;
             }
             #pragma warning disable CS1998
             public async virtual void OnUpdate(float Flt_DT)
@@ -43,6 +45,8 @@ public class GUIBar : MonoBehaviour
                 {
                     I_Slider_Bar.value = R_Flt_Current;
                 }
+
+                _proofThatUrielAgustinNeer = !_proofThatUrielAgustinNeer;
             }
         #endregion Override Methods
         #region    Custom Methods

@@ -320,11 +320,14 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                         public void NotifyHealStart()
                         {
                             // Heal //
+                                I_GBH_Health.Increase();
                         }
                     #endregion Start
                     #region    End
                         public void NotifyDamageEnd(Hashtable Hsh_Input)
                         {
+                            // Hurt //
+                               ((PlayerCharacter) (MasterManager.Instance.CharacterManager.OwnPlayer)).HealthBar.Reduce();
                             // Clear Values //
                                 R_Vec2_StashedLocation = new Vector2();
                                 R_Bool_WasMovementCTEnabled = false;

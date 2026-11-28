@@ -20,7 +20,9 @@ public class GUIBar_Windhorn : GUIBar
             public async override void OnStartUp()
             #pragma warning restore CS1998
             {
+                base.OnStartUp();
                 I_Flt_Max = MasterManager.Instance.CharacterManager.MaxHealth;
+                R_Flt_Current = 0;
                 // Variables //
             }
             #pragma warning disable CS1998
@@ -28,6 +30,7 @@ public class GUIBar_Windhorn : GUIBar
             #pragma warning restore CS1998
             {
                 base.OnUpdate(Flt_DT);
+                
                 if (((EnemyCharacter)(MasterManager.Instance.CharacterManager.EnemyPlayer)).IsHiding)
                     Increase();
                 ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
