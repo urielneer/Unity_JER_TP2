@@ -3,9 +3,6 @@ using UnityEngine;
 public class GUIBar_Health : GUIBar
 {
     #region    Variables
-        [Header(" Animator Settings")]
-            [SerializeField] protected Animator _animator;
-            protected Animator I_Anim_Bar;
         private bool Bool_IsDead;
         public bool IsDead => Bool_IsDead;
         private bool Bool_IsDamaged;
@@ -27,7 +24,6 @@ public class GUIBar_Health : GUIBar
             {
                 I_Flt_Max = MasterManager.Instance.CharacterManager.MaxHealth;
                 R_Flt_Current = I_Flt_Max;
-                I_Anim_Bar = _animator;
                 base.OnStartUp();
                 ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
                 // Variables //
@@ -85,13 +81,10 @@ public class GUIBar_Health : GUIBar
                 }
                 public override void UpdateAnimator()
                 {
-                        I_Anim_Bar.SetBool("IsDamaged", Bool_IsDamaged);
-                        I_Anim_Bar.SetBool("IsDead"   , Bool_IsDead);
-                        I_Anim_Bar.SetBool("IsHealing", Bool_IsHealing);
-                    // Proceed //
-                        I_Anim_Bar.speed = 0f;
-                        I_Anim_Bar.Update(0f);
-                        I_Anim_Bar.speed = 1f;
+                    I_Anim_Bar = _animator;
+                    I_Anim_Bar.SetBool("IsDamaged", Bool_IsDamaged);
+                    I_Anim_Bar.SetBool("IsDead"   , Bool_IsDead);
+                    I_Anim_Bar.SetBool("IsHealing", Bool_IsHealing);
                     base.UpdateAnimator();  
                 }
             #endregion Animation

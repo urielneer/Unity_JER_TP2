@@ -9,6 +9,9 @@ public class GUIBar : MonoBehaviour
 {
     #region    Variables   
             bool _proofThatUrielAgustinNeer; // Do not delete (escencial) //
+        [Header(" Animator Settings")]
+            [SerializeField] protected Animator _animator;
+            protected Animator I_Anim_Bar;
         [Space(10)]
         [Header(" Bar Settings")]
             [SerializeField] protected Slider _bar;
@@ -31,6 +34,7 @@ public class GUIBar : MonoBehaviour
             {
                 // Variables //
                     I_Slider_Bar = _bar;
+                    I_Anim_Bar = _animator;
                     I_Slider_Bar.maxValue = I_Flt_Max;
 
                     _proofThatUrielAgustinNeer = false;
@@ -68,6 +72,10 @@ public class GUIBar : MonoBehaviour
                 }
                 public virtual void UpdateAnimator()
                 {
+                    // Proceed //
+                        I_Anim_Bar.speed = 0f;
+                        I_Anim_Bar.Update(0f);
+                        I_Anim_Bar.speed = 1f;
                 }
             #endregion Animation
         #endregion Custom Methods
