@@ -60,7 +60,6 @@ public class GUIBar_Health : GUIBar
                     {
                         ResetAnimBooleans(1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
                         R_Flt_Current = 0;
-                        Debug.Log("Ded");
                     }
                      UpdateAnimator();
                 }
@@ -68,9 +67,18 @@ public class GUIBar_Health : GUIBar
             #region    Animation
                 public override void AnimOver()
                 {
-                    base.AnimOver();
-                    ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
-                    UpdateAnimator();
+                    // GUI //
+                        base.AnimOver();
+                        ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
+                        UpdateAnimator();
+                    // Player //
+                        // Reset //
+                            if (((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).IsDamaged)
+                                ((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).ResetDamageFlag();
+                            if (((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).IsHealing)
+                                ((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).ResetHealFlag();
+                        // Force Update //
+                            ((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).UpdateAnimator();
                 }
                 public override void ResetAnimBooleans(int Int_Input) // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
                 {

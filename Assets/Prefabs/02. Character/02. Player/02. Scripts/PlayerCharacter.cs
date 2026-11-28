@@ -58,8 +58,10 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     public bool CanShoot => O_Bool_CanShoot;
                     private bool R_Bool_IsShooting;
                     private bool R_Bool_IsReloading;
-                    private bool R_Bool_IsHealing;
-                    private bool R_Bool_IsDamaged;
+                    private bool O_Bool_IsHealing;
+                    public bool IsHealing => O_Bool_IsHealing;
+                    private bool O_Bool_IsDamaged;
+                    public bool IsDamaged => O_Bool_IsDamaged;
                     private bool R_Bool_IsWindhorning;
                     private bool R_Bool_IsFullReloading;
 
@@ -141,14 +143,14 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     R_Bool_HasReachedLocation = true; 
                     R_Bool_WasMovementCTEnabled = false; 
         
-                    R_Bool_IsDamaged = false;
+                    O_Bool_IsDamaged = false;
                     R_Bool_IsWindhorning = false;
                     R_Bool_IsFullReloading = false;
                     
                     O_Bool_CanShoot = true;
                     R_Bool_IsShooting = false;
                     R_Bool_IsReloading = false;
-                    R_Bool_IsHealing = false; 
+                    O_Bool_IsHealing = false; 
                     R_Bool_IsShootOutTime = true;
 //                    R_Bool_IsShootOutTime = false;
             
@@ -224,6 +226,14 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                 public void ResetCanshootFlag()
                 {
                     O_Bool_CanShoot = true;
+                }
+                public void ResetDamageFlag()
+                {
+                    O_Bool_IsDamaged = false;
+                }
+                public void ResetHealFlag()
+                {
+                    O_Bool_IsHealing = false;
                 }
             #endregion Bool-Resseters
             #region    Network Methods
@@ -461,6 +471,17 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                 {   
                     // Valdidation //
                         #region    Should Proceed [?]
+                            Debug.Log
+                            (
+                                !R_Bool_IsShootOutTime   + " || // Stop If Outside Of Shootout Time // \n"+
+                                R_Bool_IsHiding          + " || // Stop If Hiding                   // \n"+
+                                R_Bool_WasKilled         + " || // Stop If Dead                     // \n"+
+                                R_Bool_WasDamaged        + " || // Stop If Damaged                  // \n"+
+                                O_Bool_IsStunned         + " || // Stop If Afected By A Windhorn    // \n"+
+                                R_Bool_IsReloading       + " || // Stop If Reloading                // \n"+
+                                !O_Bool_CanShoot         + " || // Stop If Not Allowed To Shoot     // \n"+
+                                (I_Int_BulletCount < 1)  + "    // Stop If Cillinder Is Empty       // \n"
+                            );
                             if 
                             (
                                 !R_Bool_IsShootOutTime || // Stop If Outside Of Shootout Time //
@@ -595,7 +616,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     R_Bool_IsHiding        = (Int_Input == 0) ? 
                                              true : false;
                 // State? //
-                    R_Bool_IsDamaged       = (Int_Input == 1) ?
+                    O_Bool_IsDamaged       = (Int_Input == 1) ?
                                              true : false;
                     O_Bool_IsStunned       = (Int_Input == 5) ?
                                              true : false;
@@ -607,7 +628,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     R_Bool_IsWindhorning   = (Int_Input == 4) ?
                                              true : false;
                 // Power Ups? //
-                    R_Bool_IsHealing       = (Int_Input == 6) ?
+                    O_Bool_IsHealing       = (Int_Input == 6) ?
                                              true : false;
                     R_Bool_IsFullReloading = (Int_Input == 7) ?
                                              true : false;
@@ -616,13 +637,13 @@ public class PlayerCharacter : BasePlayer, IPunObservable
             {
                 // Values //
                     I_Anim_Character.SetBool("IsHidden"     , R_Bool_IsHiding);
-                    I_Anim_Character.SetBool("IsDamaged"    , R_Bool_IsDamaged);
+                    I_Anim_Character.SetBool("IsDamaged"    , O_Bool_IsDamaged);
                     I_Anim_Character.SetBool("IsShooting"   , R_Bool_IsShooting);
                     I_Anim_Character.SetBool("IsReloading"  , R_Bool_IsReloading);
                     I_Anim_Character.SetBool("IsWindhorning", R_Bool_IsWindhorning);
                     I_Anim_Character.SetBool("IsStunned"    , O_Bool_IsStunned);
                     I_Anim_Character.SetInteger("Location"  , O_Int_LocationIndex);
-                    I_Anim_Character.SetInteger("PowerUp"   , (R_Bool_IsHealing) ?
+                    I_Anim_Character.SetInteger("PowerUp"   , (O_Bool_IsHealing) ?
                                                                  1 :
                                                                  (R_Bool_IsFullReloading) ?
                                                                     2 :
