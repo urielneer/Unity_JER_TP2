@@ -204,6 +204,10 @@ PrefabInstance:
       propertyPath: m_Color.r
       value: 0.37855998
       objectReference: {fileID: 0}
+    - target: {fileID: 6149757641718810112, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 93c4381f143f4734ba635688fcc9ea20, type: 2}
     - target: {fileID: 6519753916735933216, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -281,6 +285,16 @@ PrefabInstance:
       insertIndex: 1
       addedObject: {fileID: 3030528320631431385}
   m_SourcePrefab: {fileID: 100100000, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
+--- !u!224 &878580546283450053 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 4683947133756370377, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
+  m_PrefabInstance: {fileID: 5562474696576516876}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &1759133658057147660 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 6149757641718810112, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
+  m_PrefabInstance: {fileID: 5562474696576516876}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &3480446840924891538 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 9042355820230060702, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
@@ -298,3 +312,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6889846eeece98640a171e0d1aa90d10, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GUIBar_Windhorn
+  _animator: {fileID: 1759133658057147660}
+  _bar: {fileID: 878580546283450053}

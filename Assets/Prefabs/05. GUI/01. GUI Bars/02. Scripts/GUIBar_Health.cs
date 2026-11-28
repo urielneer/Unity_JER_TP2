@@ -23,7 +23,7 @@ public class GUIBar_Health : GUIBar
             #pragma warning restore CS1998
             {
                 I_Flt_Max = MasterManager.Instance.CharacterManager.MaxHealth;
-                Bool_IsDead = false;
+                ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
                 base.OnStartUp();
                 // Variables //
             }

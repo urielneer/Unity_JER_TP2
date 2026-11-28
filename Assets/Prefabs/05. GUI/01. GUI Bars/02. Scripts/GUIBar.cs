@@ -9,7 +9,7 @@ public class GUIBar : MonoBehaviour
             protected Animator I_Anim_Bar;
         [Space(10)]
         [Header(" Bar Settings")]
-            [SerializeField] Slider _bar;
+            [SerializeField] Transform _bar;
             protected Slider I_Slider_Bar;
             protected float I_Flt_Max;
             public float Max => I_Flt_Max;
@@ -20,7 +20,7 @@ public class GUIBar : MonoBehaviour
         #region    Unity Methods
             protected virtual void Awake()
             {
-                I_Slider_Bar = _bar;
+                I_Slider_Bar = _bar.gameObject.GetComponent<Slider>();
             }
         #endregion Unity Methods
         #region    Override Methods

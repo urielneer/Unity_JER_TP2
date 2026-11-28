@@ -56,6 +56,10 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6149757641718810112, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 3ea7413c152ee5d4bbf786dcccecc0a1, type: 2}
     - target: {fileID: 7550050781969438048, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
       propertyPath: m_LocalPosition.z
       value: -1
@@ -90,3 +94,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15c628ef608970a448df4b1ff0fc5bb1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GUIBar_Health
+  _animator: {fileID: 4427558270934201988}
+  _bar: {fileID: 2965957002721041741}
+--- !u!224 &2965957002721041741 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 4683947133756370377, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
+  m_PrefabInstance: {fileID: 7505683309444526212}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &4427558270934201988 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 6149757641718810112, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
+  m_PrefabInstance: {fileID: 7505683309444526212}
+  m_PrefabAsset: {fileID: 0}
