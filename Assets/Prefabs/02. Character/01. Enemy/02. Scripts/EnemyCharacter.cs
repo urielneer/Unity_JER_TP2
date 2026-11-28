@@ -27,6 +27,7 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                     public int LocationIndex => O_Int_LocationIndex;
                     private Vector2 R_Vec2_StashedLocation;
                     private bool R_Bool_IsHiding;
+                    public bool IsHiding => R_Bool_IsHiding;
                     private bool R_Bool_IsRelocating; 
                     private bool R_Bool_HasReachedLocation; 
                     [SerializeField] private float _movementCoyoteTime;
