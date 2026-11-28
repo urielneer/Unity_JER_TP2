@@ -1,7 +1,9 @@
 /* Only Uriel Agustin Neer Was Here */
 
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.UIElements;
+using Slider = UnityEngine.UI.Slider;
 
 public class GUIBar : MonoBehaviour
 {
@@ -12,7 +14,7 @@ public class GUIBar : MonoBehaviour
             protected Animator I_Anim_Bar;
         [Space(10)]
         [Header(" Bar Settings")]
-            [SerializeField] Transform _bar;
+            [SerializeField] Slider _bar;
             protected Slider I_Slider_Bar;
             protected float I_Flt_Max;
             public float Max => I_Flt_Max;
@@ -23,7 +25,7 @@ public class GUIBar : MonoBehaviour
         #region    Unity Methods
             protected virtual void Awake()
             {
-                I_Slider_Bar = _bar.gameObject.GetComponent<Slider>();
+                I_Slider_Bar = _bar;
             }
         #endregion Unity Methods
         #region    Override Methods
@@ -32,7 +34,7 @@ public class GUIBar : MonoBehaviour
             #pragma warning restore CS1998
             {
                 // Variables //
-                    I_Slider_Bar.highValue = I_Flt_Max;
+                    I_Slider_Bar.maxValue = I_Flt_Max;
                     I_Anim_Bar = _animator;
 
                     _proofThatUrielAgustinNeer = false;

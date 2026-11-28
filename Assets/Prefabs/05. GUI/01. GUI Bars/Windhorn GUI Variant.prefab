@@ -285,11 +285,6 @@ PrefabInstance:
       insertIndex: 1
       addedObject: {fileID: 3030528320631431385}
   m_SourcePrefab: {fileID: 100100000, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
---- !u!224 &878580546283450053 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 4683947133756370377, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
-  m_PrefabInstance: {fileID: 5562474696576516876}
-  m_PrefabAsset: {fileID: 0}
 --- !u!95 &1759133658057147660 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 6149757641718810112, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
@@ -313,4 +308,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GUIBar_Windhorn
   _animator: {fileID: 1759133658057147660}
-  _bar: {fileID: 878580546283450053}
+  _bar: {fileID: 4128111269135326686}
+--- !u!114 &4128111269135326686 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8392490960605667026, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}
+  m_PrefabInstance: {fileID: 5562474696576516876}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
