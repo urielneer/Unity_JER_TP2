@@ -22,7 +22,7 @@ public class GUIBar_Health : GUIBar
             public async override void OnStartUp()
             #pragma warning restore CS1998
             {
-                I_Flt_Max = MasterManager.Instance.CharacterManager.MaxHealth;
+                I_Flt_Max = MasterManager.Instance.LiveOpsManager.MaxHealth;
                 R_Flt_Current = I_Flt_Max;
                 base.OnStartUp();
                 ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
@@ -42,7 +42,7 @@ public class GUIBar_Health : GUIBar
                     base.Increase();
                     if (R_Flt_Current > 0)
                     {
-                        R_Flt_Current += MasterManager.Instance.CharacterManager.HealthRegen;
+                        R_Flt_Current += MasterManager.Instance.LiveOpsManager.HealthRegen;
                         ResetAnimBooleans(2); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
                     }
                     else
@@ -52,7 +52,8 @@ public class GUIBar_Health : GUIBar
                 public override void Reduce()
                 {
                     base.Reduce();
-                    R_Flt_Current -= MasterManager.Instance.CharacterManager.Damage;
+                    Debug.Log((R_Flt_Current - MasterManager.Instance.LiveOpsManager.Damage)+" = "+ R_Flt_Current+" - "+MasterManager.Instance.LiveOpsManager.Damage);
+                    R_Flt_Current -= MasterManager.Instance.LiveOpsManager.Damage;
                     if (R_Flt_Current > 0)
                         ResetAnimBooleans(0); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
                     else

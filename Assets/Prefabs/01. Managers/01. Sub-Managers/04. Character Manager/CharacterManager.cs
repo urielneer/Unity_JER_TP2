@@ -78,17 +78,6 @@ public class CharacterManager : BaseManager<CharacterManager>
                         case 0:
                         break;
                         case 1: // Level //
-                            LiveOpsRequest
-                            (
-                                MasterManager.Instance.LiveOpsManager.MaxHealth,
-                                MasterManager.Instance.LiveOpsManager.HealthRegen,
-                                MasterManager.Instance.LiveOpsManager.Damage,
-                                MasterManager.Instance.LiveOpsManager.MaxWindhorn,
-                                MasterManager.Instance.LiveOpsManager.WindhornRegen,
-                                MasterManager.Instance.LiveOpsManager.WindhornSpoil,
-                                MasterManager.Instance.LiveOpsManager.WindhornDelay,
-                                MasterManager.Instance.LiveOpsManager.AnimationSpeed
-                            );
                             ((PlayerCharacter)  IO_Ctm_BP_OwnPlayer).OnStartUp();
                             ((EnemyCharacter) IO_Ctm_BP_EnemyPlayer).OnStartUp();
                             ((PlayerCharacter)  IO_Ctm_BP_OwnPlayer).HealthBar.OnStartUp();
@@ -107,7 +96,9 @@ public class CharacterManager : BaseManager<CharacterManager>
                         break;
                         case 1: // Level //
                             ((EnemyCharacter) IO_Ctm_BP_EnemyPlayer).OnUpdate(Flt_DT);
-                            ((PlayerCharacter) IO_Ctm_BP_OwnPlayer).OnUpdate(Flt_DT);
+                            ((PlayerCharacter)  IO_Ctm_BP_OwnPlayer).OnUpdate(Flt_DT);
+                            ((PlayerCharacter)  IO_Ctm_BP_OwnPlayer).HealthBar.OnUpdate(Flt_DT);
+                            ((PlayerCharacter)  IO_Ctm_BP_OwnPlayer).WindhornBar.OnUpdate(Flt_DT);
                         break;
                     }
             }
@@ -139,8 +130,6 @@ public class CharacterManager : BaseManager<CharacterManager>
                 IO_Flt_WindhornSpoil = Flt_WindhornSpoil;
                 IO_Flt_WindhornDelay = Flt_WindhornDelay;
                 IO_FltA1_AnimationSpeed = FltA1_AnimationSpeed;
-
-                
             }
             private MenuTypeHUD GetHUD()
             {

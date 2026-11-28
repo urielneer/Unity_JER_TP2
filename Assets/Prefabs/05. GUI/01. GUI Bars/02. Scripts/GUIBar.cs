@@ -36,6 +36,7 @@ public class GUIBar : MonoBehaviour
                     I_Slider_Bar = _bar;
                     I_Anim_Bar = _animator;
                     I_Slider_Bar.maxValue = I_Flt_Max;
+                    I_Slider_Bar.value = R_Flt_Current;
 
                     _proofThatUrielAgustinNeer = false;
             }

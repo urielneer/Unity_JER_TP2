@@ -111,9 +111,15 @@ public class LiveOpsManager : BaseManager<CharacterManager>
                     IO_Flt_ShootoutWait = _shootoutWait;
                     base.OnStartUp();
                 // Variables //
-
-        //MasterManager.Instance.CharacterManager.LiveOpsRequest(IO_Flt_MaxHealth, IO_Flt_HealthRegen, IO_Flt_Damage, IO_Flt_MaxWindhorn, IO_Flt_WindhornRegen, IO_Flt_WindhornSpoil, IO_Flt_WindhornDelay, IO_FltA1_AnimationSpeed);
-            }
+                    switch (SceneManager.GetActiveScene().buildIndex) 
+                    {
+                        case 0:
+                        break;
+                        case 1: // Level //
+                            CharacterManager.Instance.LiveOpsRequest(IO_Flt_MaxHealth, IO_Flt_HealthRegen, IO_Flt_Damage, IO_Flt_MaxWindhorn, IO_Flt_WindhornRegen, IO_Flt_WindhornSpoil, IO_Flt_WindhornDelay, IO_FltA1_AnimationSpeed);
+                        break;
+                    }
+                }
             #pragma warning disable CS1998
             public async override void OnUpdate(float Flt_DT)
             #pragma warning restore CS1998

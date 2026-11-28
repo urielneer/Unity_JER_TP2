@@ -20,7 +20,7 @@ public class GUIBar_Windhorn : GUIBar
             public async override void OnStartUp()
             #pragma warning restore CS1998
             {
-                I_Flt_Max = MasterManager.Instance.CharacterManager.MaxHealth;
+                I_Flt_Max = MasterManager.Instance.LiveOpsManager.MaxWindhorn;
                 R_Flt_Current = 0;
                 base.OnStartUp();
                 ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
@@ -47,7 +47,7 @@ public class GUIBar_Windhorn : GUIBar
                     if (R_Flt_Current >= 0)
                     {
                         ResetAnimBooleans(0); // -1: None / 0: IsEnemyHiding / 1: WasWindhornUsed / 2: ??? //
-                        R_Flt_Current += MasterManager.Instance.CharacterManager.WindhornRegen;
+                        R_Flt_Current += MasterManager.Instance.LiveOpsManager.WindhornRegen;
                     }
                     else
                         ResetAnimBooleans(-1); // -1: None / 0: IsEnemyHiding / 1: WasWindhornUsed / 2: ??? //

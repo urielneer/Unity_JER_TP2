@@ -95,7 +95,7 @@ public class MasterManager : BaseManager<MasterManager>
                     I_Ctm_IMgr_InputManager    = _inputManager;
                     I_Ctm_AMgr_AudioManager    = _audioManager;
                     I_Ctm_LOMgr_LiveOpsManager = _liveOpsManager;
-    }
+            }
             private void Start()
             {
                 //OnStartUp();
@@ -131,7 +131,7 @@ public class MasterManager : BaseManager<MasterManager>
 //-//                         R_Bool_StartupCompleted = await R_Bool_StartupAwait.Task;
                     // Resume //
 //-//                        if (I_Ctm_GMgr_GameManager    != null) I_Ctm_GMgr_GameManager.OnStartUp();    // Assign Spawnpoints //
-//-//                        if (I_Ctm_CMgr_CharManager    != null) I_Ctm_CMgr_CharManager.OnStartUp();    // Spawn Players //
+                        if (I_Ctm_CMgr_CharManager    != null) I_Ctm_CMgr_CharManager.OnStartUp();    // Spawn Players //
                         // Game Manager Communication // 
                             MasterManager.Instance.GameManager.GameStart();
 //-//                        if (I_Ctm_BMgr_BulletManager  != null) I_Ctm_BMgr_BulletManager.OnStartUp();  // Setup Bullet Manager //
@@ -168,7 +168,8 @@ public class MasterManager : BaseManager<MasterManager>
             private async void OnSceneLoaded(Scene Scn_Scene, LoadSceneMode LSM_Mode)
             #pragma warning restore CS1998
             {
-                OnStartUp();
+                // Start //
+                    OnStartUp();
             }
         #endregion Scene Subscription Methods
         #region    Custom Methods
