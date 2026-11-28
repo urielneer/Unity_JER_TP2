@@ -33,8 +33,8 @@ public class GUIBar_Windhorn : GUIBar
                 
                 if (((EnemyCharacter)(MasterManager.Instance.CharacterManager.EnemyPlayer)).IsHiding)
                     Increase();
-                ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
                 base.OnStartUp();
+                ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
             }
         #endregion Override Methods
         #region    Custom Methods
