@@ -3,6 +3,9 @@ using UnityEngine;
 public class GUIBar_Windhorn : GUIBar
 {
     #region    Variables
+        [Header(" Animator Settings")]
+            [SerializeField] protected Animator _animator;
+            protected Animator I_Anim_Bar;
         private bool Bool_IsEnemyHiding;
         public bool IsEnemyHiding => Bool_IsEnemyHiding;
         private bool Bool_WasWindhornUsed;
@@ -24,6 +27,7 @@ public class GUIBar_Windhorn : GUIBar
                 Debug.Log(MasterManager.Instance.CharacterManager.MaxHealth);
                 I_Flt_Max = MasterManager.Instance.CharacterManager.MaxHealth;
                 R_Flt_Current = 0;
+                I_Anim_Bar = _animator;
                 base.OnStartUp();
                 ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
                 UpdateAnimator();
@@ -83,8 +87,12 @@ public class GUIBar_Windhorn : GUIBar
                 }
                 public override void UpdateAnimator()
                 {
-                    I_Anim_Bar.SetBool("IsEnemyHiding", Bool_IsEnemyHiding);
-                    I_Anim_Bar.SetBool("WasWindhornUsed", Bool_WasWindhornUsed);
+                        I_Anim_Bar.SetBool("IsEnemyHiding", Bool_IsEnemyHiding);
+                        I_Anim_Bar.SetBool("WasWindhornUsed", Bool_WasWindhornUsed);
+                    // Proceed //
+                        I_Anim_Bar.speed = 0f;
+                        I_Anim_Bar.Update(0f);
+                        I_Anim_Bar.speed = 1f;
                     base.UpdateAnimator();  
                 }
             #endregion Animation

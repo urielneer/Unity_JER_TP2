@@ -95,7 +95,6 @@ public class MasterManager : BaseManager<MasterManager>
                     I_Ctm_IMgr_InputManager    = _inputManager;
                     I_Ctm_AMgr_AudioManager    = _audioManager;
                     I_Ctm_LOMgr_LiveOpsManager = _liveOpsManager;
-        Debug.Log(LiveOpsManager.MaxHealth);
     }
             private void Start()
             {
