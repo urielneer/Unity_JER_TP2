@@ -53,6 +53,7 @@ public static class DuelState
         public static string Ammo(int actor)      => "d.am" + actor;
         public static string Horn(int actor)      => "d.hn" + actor;
         public static string StunUntil(int actor) => "d.st" + actor;
+        public static string Score(int actor)     => "d.sc" + actor; // victorias en esta sala (revanchas) //
         // Jugador: ya cargo la escena de juego //
         public const string PlayerInGame  = "d.in";
     #endregion Claves

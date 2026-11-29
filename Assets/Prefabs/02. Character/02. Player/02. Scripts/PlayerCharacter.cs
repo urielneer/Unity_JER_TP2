@@ -57,6 +57,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     private double R_Dbl_StunUntil = 0d;
                     private int R_Int_LastReportedIndex = -1;
                     public int LocationIndex => R_Int_LocationIndex;
+                    public const string LocationPropKey = "loc";
                     public bool IsHiding => R_Bool_IsHiding;
                     private GameManager GM => MasterManager.Instance != null ? MasterManager.Instance.GameManager : null;
             [Space(10)]
@@ -105,6 +106,9 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     I_Flt_MovementSpeed =_movementSpeed; 
                     I_Flt_MovementCoyoteTime = _movementCoyoteTime;
                     I_Anim_Character = _animator;
+                    // La pausa APAGA el HUD (que contiene a los personajes). Sin esto, al volver el Animator //
+                    // arrancaba de cero en la posicion inicial y el personaje quedaba trabado hasta la otra fase //
+                        if (I_Anim_Character != null) I_Anim_Character.keepAnimatorStateOnDisable = true;
                     I_Aim_Own = _aim;
         
                     R_Bool_IsHiding = false;
@@ -208,15 +212,8 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                         R_Bool_IsHiding = false;
                         R_Bool_IsShooting = false;
                         string Str_Temp = CurrentClipName();
-                        R_Int_LocationIndex = (Str_Temp.Substring(Math.Max(0, Str_Temp.Length - 2))) switch 
-                                                {
-                                                    "LL" => 0,   // Bottom Left Corner  //
-                                                    "TL" => 1,   // Top Left Corner     //
-                                                    "TM" => 2,   // Top Middle Corner   //
-                                                    "TR" => 3,   // Top Right Corner    //
-                                                    "LR" => 4,   // Bottom Right Corner //
-                                                    _    => 5,   // Bottom (Hide)       //
-                                                };
+                        R_Int_LocationIndex = LocationFromClip(Str_Temp, R_Int_LocationIndex);
+                        ReportLocationIfChanged();
                         R_Vec2_StashedLocation = new Vector2();
 
                         I_Anim_Character.SetBool("IsHidden", R_Bool_IsHiding);
@@ -267,7 +264,41 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     I_Anim_Character.SetBool("IsDamaged", false);
                 }
             }
+            // Volver de la pausa: el Animator pudo haberse reiniciado mientras el HUD estaba apagado. //
+            // Se lo lleva directo al estado "quieto" de la posicion real y se destraba al jugador //
+            public void RestoreAfterPause()
+            {
+                ClearActionLocks();
+                R_Bool_IsRelocating = false;
+                R_Bool_IsHiding = (R_Int_LocationIndex == 5);
+                if (I_Anim_Character == null) return;
+                I_Anim_Character.SetInteger("Location", R_Int_LocationIndex);
+                I_Anim_Character.SetBool("IsHidden", R_Bool_IsHiding);
+                string Str_State = R_Int_LocationIndex switch { 0 => "Idle_LL", 1 => "Idle_TL", 2 => "Idle_TM", 3 => "Idle_TR", 4 => "Idle_LR", _ => "Idle_Hidden" };
+                int Int_Hash = Animator.StringToHash(Str_State);
+                if (I_Anim_Character.HasState(0, Int_Hash)) I_Anim_Character.Play(Int_Hash, 0, 0f);
+                I_Anim_Character.Update(0f);
+            }
             // Antes: GetCurrentAnimatorClipInfo(0)[0] tiraba excepcion si el animator estaba en transicion //
+            // Antes: cualquier clip que no terminara en LL/TL/TM/TR/LR (por ejemplo "Damage" o "NullEffect") //
+            // se tomaba como posicion 5 = ESCONDIDO. El jugador quedaba "escondido" para el Master y los //
+            // disparos del rival daban "se cubrio antes". Ahora solo cuenta como escondido "Idle_Hidden" //
+            // (o los clips Hide_*), y si el clip no dice nada de la posicion, se mantiene la anterior. //
+            private static int LocationFromClip(string Str_Clip, int Int_Current)
+            {
+                if (string.IsNullOrEmpty(Str_Clip)) return Int_Current;
+                if (Str_Clip.Contains("Hidden") || Str_Clip.StartsWith("Hide_")) return 5;
+                string Str_Suffix = Str_Clip.Substring(Math.Max(0, Str_Clip.Length - 2));
+                switch (Str_Suffix)
+                {
+                    case "LL": return 0;
+                    case "TL": return 1;
+                    case "TM": return 2;
+                    case "TR": return 3;
+                    case "LR": return 4;
+                    default:   return Int_Current;
+                }
+            }
             private string CurrentClipName()
             {
                 if (I_Anim_Character == null) return "";
@@ -323,6 +354,10 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                 if (R_Int_LocationIndex == R_Int_LastReportedIndex) return;
                 R_Int_LastReportedIndex = R_Int_LocationIndex;
                 if (GM != null) GM.ReportLocation(R_Int_LocationIndex);
+                // Estado ABSOLUTO de mi posicion para el rival (Player Property). El RPC de movimiento //
+                // replica el INPUT; esto es la "verdad" contra la que el rival se corrige si se desfasa //
+                    if (PhotonNetwork.InRoom && PhotonNetwork.LocalPlayer != null)
+                        PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable { { LocationPropKey, R_Int_LocationIndex } });
             }
             // Vector de input para cada posicion (mi vista) //
             private static Vector2 OwnVector(int Int_Index)
@@ -480,15 +515,8 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                             R_Bool_IsHiding = false;
                             R_Bool_IsShooting = true;
                             string Str_Temp = CurrentClipName();
-                            R_Int_LocationIndex = (Str_Temp.Substring(Math.Max(0, Str_Temp.Length - 2))) switch 
-                                                    {
-                                                        "LL" => 0,   // Bottom Left Corner  //
-                                                        "TL" => 1,   // Top Left Corner     //
-                                                        "TM" => 2,   // Top Middle Corner   //
-                                                        "TR" => 3,   // Top Right Corner    //
-                                                        "LR" => 4,   // Bottom Right Corner //
-                                                        _    => 5,   // Bottom (Hide)       //
-                                                    };
+                            R_Int_LocationIndex = LocationFromClip(Str_Temp, R_Int_LocationIndex);
+                            ReportLocationIfChanged();
                             R_Vec2_StashedLocation = new Vector2();
 
                             I_Anim_Character.SetBool("IsHidden", R_Bool_IsHiding);
@@ -527,15 +555,16 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     {
                         // Valdidation //
                             #region    Should Proceed [?]
-                                if (GM == null || !GM.CanHorn()) return;
-                                if 
-                                (
-                                    R_Bool_WasKilled       || // Stop If Dead //
-                                    R_Bool_WasDamaged      || // Stop If Damaged //
-                                    R_Bool_IsStunned       || // Stop If Afected By A Windhorn //
-                                    (R_Bool_IsShootOutTime && R_Bool_IsHiding) // GDD: en Accion, no si estas escondido //
-                                )
-                                return;
+                                // Antes se ignoraba en silencio: ahora se avisa POR QUE no salio la bocina //
+                                if (GM == null) return;
+                                string Str_Why = GM.HornBlockReason();
+                                if (Str_Why == null && (R_Bool_IsShootOutTime && R_Bool_IsHiding)) Str_Why = Loc.Get("HudBocinaEscondido", "No podés tocar la bocina escondido en la fase de acción");
+                                if (Str_Why == null && (R_Bool_WasKilled || R_Bool_WasDamaged)) Str_Why = Loc.Get("HudBocinaOcupado", "Esperá a recuperarte");
+                                if (Str_Why != null)
+                                {
+                                    DuelHUD.Instance.Toast(Str_Why, 1.2f);
+                                    return;
+                                }
                             #endregion Should Proceed [?]
                         // Logic //
                             GM.RequestHorn();
@@ -597,15 +626,8 @@ public class PlayerCharacter : BasePlayer, IPunObservable
             R_Bool_IsHiding = false;
             R_Bool_WasDamaged = false;
             string Str_Temp = CurrentClipName();
-            R_Int_LocationIndex = (Str_Temp.Substring(Math.Max(0, Str_Temp.Length - 2))) switch 
-                                    {
-                                        "LL" => 0,   // Bottom Left Corner  //
-                                        "TL" => 1,   // Top Left Corner     //
-                                        "TM" => 2,   // Top Middle Corner   //
-                                        "TR" => 3,   // Top Right Corner    //
-                                        "LR" => 4,   // Bottom Right Corner //
-                                        _    => 5,   // Bottom (Hide)       //
-                                    };
+            R_Int_LocationIndex = LocationFromClip(Str_Temp, R_Int_LocationIndex);
+            ReportLocationIfChanged();
             R_Vec2_StashedLocation = new Vector2();
 
             I_Anim_Character.SetBool("IsHidden", R_Bool_IsHiding);

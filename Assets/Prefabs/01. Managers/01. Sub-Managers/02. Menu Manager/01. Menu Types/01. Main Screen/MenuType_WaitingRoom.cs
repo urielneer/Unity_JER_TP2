@@ -58,8 +58,9 @@ public class MenuTypeWaitingRoom : BaseMenuType
                         string Str_Temp = "Room:\""+PUNPl_Room.Name+"\"\n("+(R_Str_A1_PlayerNames.Length).ToString("D2")+"/"+(PUNPl_Room.MaxPlayers).ToString("D2")+")";
                     // Overwrite // 
                         Ctm_BML_Name.Overwrite(Str_Temp);
-                    // Change to Waitimg //
-                        MasterManager.Instance.MenuManager.OpenMenu("WaitingRoom");
+                    // Change to Waitimg - SOLO en la escena de menu (antes abria la sala de espera ENCIMA de la partida) //
+                        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex == 0)
+                            MasterManager.Instance.MenuManager.OpenMenu("WaitingRoom");
                     return Str_Temp;
                 }
                 public void UpdateRoom(RoomInfo PUNRI_Room = null)
@@ -80,8 +81,9 @@ public class MenuTypeWaitingRoom : BaseMenuType
                 }
                 public void JoinRoom(RoomInfo PUNRI_Room = null)
                 {
-    string Str_TempName = "Player " + PhotonNetwork.LocalPlayer.UserId.Substring(0, 5); // DELETEMELATER //
-    PhotonNetwork.LocalPlayer.NickName = Str_TempName;                                  // DELETEMELATER //
+                    // Nickname elegido por el jugador (NameEditorWidget). Si no eligio, uno al azar //
+                        string Str_TempName = PlayerNameService.CurrentName;
+                        PhotonNetwork.LocalPlayer.NickName = Str_TempName;
                     // Variables //
                         // Current Room is the default //
                             if (PUNRI_Room == null) PUNRI_Room = PhotonNetwork.CurrentRoom;
@@ -91,7 +93,7 @@ public class MenuTypeWaitingRoom : BaseMenuType
                         if (PhotonNetwork.IsMasterClient)
                         {
                             // Values //
-                                R_Str_A1_PlayerNames = new string[] { Str_TempName };
+                                R_Str_A1_PlayerNames = PhotonNetwork.PlayerList.Where(Pl => !Pl.IsInactive).Select(Pl => Pl.NickName).ToArray();
                             // Master Container //
                                 I_Ctm_MLCP_Players.SetMasterContainer(I_GObj_Master);
                             // Update //
@@ -106,6 +108,16 @@ public class MenuTypeWaitingRoom : BaseMenuType
                                 GetComponent<PhotonView>().RPC(nameof(RPC_AddSelfToMaster),RpcTarget.MasterClient, PhotonNetwork.LocalPlayer.NickName);
                                 UpdateRoom();
                         }
+                }
+                // Reconstruye la lista desde Photon (fuente de verdad). Antes la lista la armaba el Master con //
+                // RPCs por nombre: si el Master se iba o alguien reentraba, quedaba desactualizada //
+                public void RefreshFromPhoton()
+                {
+                    if (!PhotonNetwork.InRoom) return;
+                    R_Str_A1_PlayerNames = PhotonNetwork.PlayerList.Where(Pl => !Pl.IsInactive).Select(Pl => Pl.NickName).ToArray();
+                    I_Ctm_MLCP_Players.SetMasterContainer(I_GObj_Master);
+                    UpdateRoom();
+                    SetUpRoom();
                 }
             #endregion Network Manager Specific Methods
         #endregion Custom Methods
@@ -127,43 +139,30 @@ public class MenuTypeWaitingRoom : BaseMenuType
                 [PunRPC]
                 private void RPC_AddSelfToMaster(string Str_Player)
                 {
-                    if (PhotonNetwork.IsMasterClient)
-                    {
-                        // Update //
-                            AddNewToArray(ref R_Str_A1_PlayerNames, Str_Player);
-                            UpdateRoom();
-                        // Force Update Other Client's Room Prefab //
-                            GetComponent<PhotonView>().RPC(nameof(RPC_ForceUpdateVigilantNumber),RpcTarget.All, Int_VigilantNumber);
-                            GetComponent<PhotonView>().RPC(nameof(RPC_ForceUpdateListToEveryone),RpcTarget.All, new object[] { R_Str_A1_PlayerNames }); // �Por que object? PORQUE NO PARABA DE DAR FAIL Y ME VOLVIO LOCO!!!1! <3 //
-                    }
+                    // La lista ahora sale de Photon (PhotonNetwork.PlayerList). Antes el Master agregaba //
+                    // nombres a mano y, con la lista nueva, cada jugador quedaba DUPLICADO //
+                        RefreshFromPhoton();
                 }
                 [PunRPC]
                 private void RPC_RemoveSelfFromMaster(string Str_Player)
                 {
-                    // Update //
-                        RemoveSpecificFromArray(ref R_Str_A1_PlayerNames, Str_Player);
-                        UpdateRoom();
-                    // Force Update Other Client's Room Prefab //
-                        GetComponent<PhotonView>().RPC(nameof(RPC_ForceUpdateVigilantNumber),RpcTarget.All, Int_VigilantNumber);
-                        GetComponent<PhotonView>().RPC(nameof(RPC_ForceUpdateVigilantNumber),RpcTarget.All, Int_VigilantNumber);
-                        GetComponent<PhotonView>().RPC(nameof(RPC_ForceUpdateListToEveryone),RpcTarget.All, new object[] { R_Str_A1_PlayerNames }); // �Por que object? PORQUE NO PARABA DE DAR FAIL Y ME VOLVIO LOCO!!!1! <3 //
+                    // La lista ahora sale de Photon (PhotonNetwork.PlayerList). Antes el Master agregaba //
+                    // nombres a mano y, con la lista nueva, cada jugador quedaba DUPLICADO //
+                        RefreshFromPhoton();
                 }
                 [PunRPC]
                 private void RPC_ForceUpdateListToClients(string[] Str_A1_PlayerList)
                 {
-                    if (!PhotonNetwork.IsMasterClient)
-                    {
-                        R_Str_A1_PlayerNames = Str_A1_PlayerList;
-                        SetUpRoom();
-                        UpdateRoom();
-                    }
+                    // La lista ahora sale de Photon (PhotonNetwork.PlayerList). Antes el Master agregaba //
+                    // nombres a mano y, con la lista nueva, cada jugador quedaba DUPLICADO //
+                        RefreshFromPhoton();
                 }
                 [PunRPC]
                 private void RPC_ForceUpdateListToEveryone(string[] Str_A1_PlayerList)
                 {
-                    R_Str_A1_PlayerNames = Str_A1_PlayerList;
-                    UpdateRoom();
-                    SetUpRoom();
+                    // La lista ahora sale de Photon (PhotonNetwork.PlayerList). Antes el Master agregaba //
+                    // nombres a mano y, con la lista nueva, cada jugador quedaba DUPLICADO //
+                        RefreshFromPhoton();
                 }
                 [PunRPC]
                 private void RPC_ForceUpdateVigilantNumber(int Int_Input)

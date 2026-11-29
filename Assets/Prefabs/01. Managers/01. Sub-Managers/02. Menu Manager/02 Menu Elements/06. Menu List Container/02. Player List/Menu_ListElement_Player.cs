@@ -81,20 +81,31 @@ public class MenuListElementPlayer : BaseMenuListElement
             }
         #endregion Override Methods
         #region    Custom Methods
-            public void ButtonColor(bool Bool_IsVigilant)
+            // El cuadradito de cada jugador (antes marcaba al "Vigilante" del 1er parcial) //
+            // ahora muestra el COLOR de personaje de ese jugador, leido de su Player Property "col" //
+            private void Update()
             {
-                if (!Bool_IsVigilant)
-                    Button.image.color = Color.white;
-                else
-                    Button.image.color = Color.red;
+                if (_button == null || _button.image == null || !PhotonNetwork.InRoom) return;
+                Player Pl_Owner = FindOwner();
+                _button.image.color = Pl_Owner != null ? CharacterColorService.ColorOf(Pl_Owner.ActorNumber) : Color.white;
             }
+            private Player FindOwner()
+            {
+                TMP_Text Tmp_Label = transform.childCount > 0 ? transform.GetChild(0).GetComponent<TMP_Text>() : null;
+                if (Tmp_Label == null) Tmp_Label = GetComponentInChildren<TMP_Text>();
+                if (Tmp_Label == null) return null;
+                foreach (Player Pl in PhotonNetwork.PlayerList)
+                    if (Pl.NickName == Tmp_Label.text) return Pl;
+                return null;
+            }
+            public void ButtonColor(bool Bool_IsVigilant) { }
+            // Click en el cuadradito: si es el MIO, paso al siguiente color //
             public void ChangeVigilant()
             {
-                if (PhotonNetwork.IsMasterClient)
-                {
-                    // Force Update Other Client's Room Prefab //
-                        (GameObject.Find("WaitingRoom")).GetComponent<MenuTypeWaitingRoom>().ChangeVigilant(transform.GetChild(0).GetComponent<TMP_Text>().text);
-                }
+                Player Pl_Owner = FindOwner();
+                if (Pl_Owner == null || !Pl_Owner.IsLocal) return;
+                int Int_Next = (CharacterColorService.IndexOf(Pl_Owner.ActorNumber) + 1) % CharacterColorService.Palette.Length;
+                CharacterColorService.SetLocalColor(Int_Next);
             }
         #endregion Custom Methods
     #endregion Methods

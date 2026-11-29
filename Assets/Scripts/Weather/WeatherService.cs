@@ -29,6 +29,8 @@ public class WeatherService : MonoBehaviourPunCallbacks
     public const string KeyTemp = "wx.t";   // float °C //
     public const string KeyDay  = "wx.d";   // bool //
     public const string KeyCity = "wx.c";   // string //
+    public const string KeyOk   = "wx.ok";  // bool: true = dato REAL de la API //
+    [SerializeField] private int _retries = 3;
 
     public enum WeatherKind { Clear = 0, Cloudy = 1, Fog = 2, Rain = 3, Snow = 4, Storm = 5 }
 
@@ -51,17 +53,33 @@ public class WeatherService : MonoBehaviourPunCallbacks
 
     private IEnumerator FetchRoutine()
     {
+        // Reintentos: antes, si la primera consulta fallaba, se mostraba un valor inventado (20°C despejado) //
+        for (int attempt = 1; attempt <= _retries; attempt++)
+        {
+            bool done = false, ok = false;
+            yield return FetchOnce(attempt, r => { ok = r; done = true; });
+            if (done && ok) yield break;
+            yield return new WaitForSecondsRealtime(2f * attempt);
+        }
+        // Sin datos reales: avisar en vez de inventar //
+            if (PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient)
+                PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { KeyKind, 0 }, { KeyOk, false }, { KeyCity, _cityName } });
+    }
+
+    private IEnumerator FetchOnce(int attempt, Action<bool> result)
+    {
         string url = string.Format(System.Globalization.CultureInfo.InvariantCulture,
             "https://api.open-meteo.com/v1/forecast?latitude={0:0.00}&longitude={1:0.00}&current=temperature_2m,weather_code,is_day",
             _latitude, _longitude);
         using (UnityWebRequest request = UnityWebRequest.Get(url))
         {
-            request.timeout = _timeoutSeconds;
+            request.timeout = _timeoutSeconds + 4 * (attempt - 1);
             yield return request.SendWebRequest();
 
             WeatherKind kind = WeatherKind.Clear;
-            float temp = 20f;
+            float temp = 0f;
             bool isDay = true;
+            bool ok = false;
             if (request.result == UnityWebRequest.Result.Success)
             {
                 try
@@ -72,18 +90,20 @@ public class WeatherService : MonoBehaviourPunCallbacks
                         kind = FromWmoCode(data.current.weather_code);
                         temp = data.current.temperature_2m;
                         isDay = data.current.is_day == 1;
+                        ok = true;
                         Debug.Log($"[Weather] {_cityName}: codigo {data.current.weather_code} -> {kind}, {temp:0.0}°C, dia={isDay}");
                     }
                 }
                 catch (Exception e) { Debug.LogWarning("[Weather] Respuesta invalida: " + e.Message); }
             }
-            else Debug.LogWarning("[Weather] No se pudo consultar el clima: " + request.error + " (se usa despejado)");
+            else Debug.LogWarning($"[Weather] Intento {attempt}: no se pudo consultar el clima: {request.error}");
 
-            if (PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient)
+            if (ok && PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient)
                 PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable
                 {
-                    { KeyKind, (int)kind }, { KeyTemp, temp }, { KeyDay, isDay }, { KeyCity, _cityName }
+                    { KeyKind, (int)kind }, { KeyTemp, temp }, { KeyDay, isDay }, { KeyCity, _cityName }, { KeyOk, true }
                 });
+            result(ok);
         }
     }
 
@@ -120,6 +140,8 @@ public class WeatherService : MonoBehaviourPunCallbacks
         if (props.TryGetValue(KeyTemp, out object t) && t is float tf) temp = tf;
         if (props.TryGetValue(KeyDay, out object d) && d is bool db) isDay = db;
         if (props.TryGetValue(KeyCity, out object c) && c is string cs) city = cs;
+        // Si la API fallo, no hay dato real que mostrar //
+            if (props.TryGetValue(KeyOk, out object o) && o is bool ob && !ob) return false;
         return true;
     }
 

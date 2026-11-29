@@ -7,7 +7,7 @@ using Photon.Realtime;
 using static CustomExtension.ArrayExtensions;
 using System;
 
-public class CustomInputManager : BaseManager<CharacterManager>
+public class CustomInputManager : BaseManager<CustomInputManager>
 {
     #region    Variables
         private PlayerInputActions O_IAct_PIA_Controller;

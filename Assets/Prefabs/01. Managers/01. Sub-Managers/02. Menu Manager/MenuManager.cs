@@ -2,7 +2,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public class MenuManager : BaseManager<CharacterManager>
+// Antes los managers Menu / Input / Audio heredaban BaseManager<CharacterManager>: compartian UN solo //
+// singleton y, segun el orden de los Awake, el Character Manager destruia al Menu Manager (MenuManager NULL) //
+public class MenuManager : BaseManager<MenuManager>
 {
     #region    Variables
         #region    Menu
@@ -51,7 +53,7 @@ public class MenuManager : BaseManager<CharacterManager>
                 // Resume Base //
                     base.OnFixedUpdate(Flt_DT);
                 // Screen Resiza //
-                    if (O_Ctm_Memt_Current.MenuName == "HUD") ((MenuTypeHUD) O_Ctm_Memt_Current).OnUpdate(Flt_DT);
+                    if (O_Ctm_Memt_Current != null && O_Ctm_Memt_Current.MenuName == "HUD") ((MenuTypeHUD) O_Ctm_Memt_Current).OnUpdate(Flt_DT);
             }
         #endregion Override Methods
         #region    Custom Methods
@@ -59,6 +61,7 @@ public class MenuManager : BaseManager<CharacterManager>
             {
                 foreach (BaseMenuType Ctm_Memt_Menu in I_Ctm_Memt_A1_Menus)
                 {
+                    if (Ctm_Memt_Menu == null) continue; // menu destruido //
                     if (Ctm_Memt_Menu.MenuName == Str_MenuName) return Ctm_Memt_Menu;
                 }
                 return null;
@@ -67,6 +70,7 @@ public class MenuManager : BaseManager<CharacterManager>
             {
                 foreach (BaseMenuType Ctm_Memt_Menu in I_Ctm_Memt_A1_Menus)
                 {
+                    if (Ctm_Memt_Menu == null) continue; // menu destruido //
                     if (Ctm_Memt_Menu.MenuName == Str_MenuName) OpenMenu(Ctm_Memt_Menu);
                     else if (Ctm_Memt_Menu.IsOpen)              CloseMenu(Ctm_Memt_Menu);
                 }
@@ -76,13 +80,15 @@ public class MenuManager : BaseManager<CharacterManager>
 
                 foreach (BaseMenuType Ctm_Memt_MenuToClose in I_Ctm_Memt_A1_Menus)
                 {
-                    CloseMenu(Ctm_Memt_MenuToClose);
+                    if (Ctm_Memt_MenuToClose != null) CloseMenu(Ctm_Memt_MenuToClose);
                 }
+                if (Ctm_MEmt_Menu == null) return;
                 Ctm_MEmt_Menu.Open();
                 O_Ctm_Memt_Current = Ctm_MEmt_Menu;
             }
             public void CloseMenu(BaseMenuType Ctm_MEmt_Menu)
             {
+                if (Ctm_MEmt_Menu == null) return;
                 Ctm_MEmt_Menu.Close();
             }
             public void QuitGame()

@@ -798,11 +798,11 @@ PlayerSettings:
   captureStartupLogs: {}
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
-  cloudProjectId: 77afc0c2-734d-499e-b3d7-0cb92e996a5b
+  cloudProjectId: 88adebee-0fa0-4f09-9ab8-e6429f55c346
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: Unity_JER_TP2
-  organizationId: urielagustin
+  projectName: Cowboy
+  organizationId: bainskk
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}

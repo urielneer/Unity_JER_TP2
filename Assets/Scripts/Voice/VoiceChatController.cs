@@ -27,6 +27,14 @@ public class VoiceChatController : MonoBehaviour, IVoiceChatService
     private bool _transmitting;
     private bool _pending;
 
+    [Header(" Efecto: rival escondido")]
+    [Tooltip("Frecuencia de corte cuando el que habla esta escondido (suena 'apagado', detras del heno)")]
+    [SerializeField] private float _hiddenCutoff = 900f;
+    [SerializeField] private float _hiddenVolume = 0.55f;
+    [SerializeField] private float _effectSpeed = 8f;
+    private float _currentCutoff = 22000f;
+    private float _currentVolume = 1f;
+
     public bool IsAvailable => _available;
 
     private void Awake()
@@ -73,8 +81,38 @@ public class VoiceChatController : MonoBehaviour, IVoiceChatService
                 _voiceClient.AddRecorder(_recorder);
                 _pending = false;
             }
+        ApplyHiddenEffect();
         bool wantTalk = PhotonNetwork.InRoom && Keyboard.current != null && Keyboard.current[_pushToTalkKey].isPressed;
         if (wantTalk != _transmitting) SetTransmitEnabled(wantTalk);
+    }
+
+    // Si el rival esta escondido, su voz suena filtrada (pasa-bajos) y mas baja. //
+    // Si YO estoy escondido, tambien escucho todo un poco apagado. //
+    // La posicion del rival ya esta sincronizada por RPC (EnemyCharacter.LocationIndex), //
+    // asi que el efecto no necesita mensajes de red extra. //
+    private void ApplyHiddenEffect()
+    {
+        bool enemyHidden = false, meHidden = false;
+        if (MasterManager.Instance != null && MasterManager.Instance.CharacterManager != null)
+        {
+            if (MasterManager.Instance.CharacterManager.EnemyPlayer is EnemyCharacter enemy) enemyHidden = enemy.LocationIndex == LocationHistory.HiddenIndex;
+            if (MasterManager.Instance.CharacterManager.OwnPlayer is PlayerCharacter own) meHidden = own.LocationIndex == LocationHistory.HiddenIndex;
+        }
+        float targetCutoff = enemyHidden ? _hiddenCutoff : meHidden ? _hiddenCutoff * 2.5f : 22000f;
+        float targetVolume = enemyHidden ? _hiddenVolume : 1f;
+        _currentCutoff = Mathf.Lerp(_currentCutoff, targetCutoff, Time.deltaTime * _effectSpeed);
+        _currentVolume = Mathf.Lerp(_currentVolume, targetVolume, Time.deltaTime * _effectSpeed);
+        if (_voiceClient == null) return;
+        // Los Speakers que crea Photon por cada voz remota cuelgan del objeto de voz //
+            foreach (Speaker speaker in _voiceClient.GetComponentsInChildren<Speaker>(true))
+            {
+                if (speaker.gameObject == _speakerTemplate) continue;
+                AudioLowPassFilter filter = speaker.GetComponent<AudioLowPassFilter>();
+                if (filter == null) filter = speaker.gameObject.AddComponent<AudioLowPassFilter>();
+                filter.cutoffFrequency = _currentCutoff;
+                AudioSource source = speaker.GetComponent<AudioSource>();
+                if (source != null) source.volume = _currentVolume;
+            }
     }
 
     public void SetTransmitEnabled(bool isEnabled)
@@ -91,6 +129,7 @@ public class VoiceChatController : MonoBehaviour, IVoiceChatService
         string text = !_available ? "Voz: sin App Id"
                     : _transmitting ? "<color=#7CFC00>[MIC] Hablando...</color>"
                     : "Mantené V para hablar";
+        if (_available && _currentCutoff < 5000f) text += "  <color=#c8a060>(voz apagada: escondido)</color>";
         GUI.Label(new Rect(Screen.width - 260, Screen.height - 24, 250, 22), text, new GUIStyle(GUI.skin.label) { richText = true, alignment = TextAnchor.MiddleRight });
     }
 }

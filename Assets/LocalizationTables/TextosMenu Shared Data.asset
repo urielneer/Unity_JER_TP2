@@ -259,6 +259,70 @@ MonoBehaviour:
     m_Key: HudVos
     m_Metadata:
       m_Items: []
+  - m_Id: 990000000100
+    m_Key: HudMarcador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000101
+    m_Key: HudColor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000110
+    m_Key: HudBocinaEscondido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000111
+    m_Key: HudBocinaOcupado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000112
+    m_Key: HudSinConexion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000113
+    m_Key: HudBocinaFase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000114
+    m_Key: HudBocinaSinCargas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000120
+    m_Key: ErrorDueloEnCurso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000121
+    m_Key: NombreTitulo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000122
+    m_Key: NombrePlaceholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000130
+    m_Key: ClimaNoDisponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000140
+    m_Key: FinVolviendoSala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000141
+    m_Key: FinRevancha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000150
+    m_Key: RejoinBoton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000151
+    m_Key: RejoinVolviendo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000152
+    m_Key: RejoinFallo
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

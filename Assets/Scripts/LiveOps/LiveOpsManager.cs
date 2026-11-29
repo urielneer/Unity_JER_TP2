@@ -28,6 +28,14 @@ public class LiveOpsManager : MonoBehaviour
     private struct AppAttributes { public string version; }
 
     public static string LastStatus { get; private set; } = "Sin consultar";
+
+    // Evento de Live-Ops (contenido que se prende y apaga desde el dashboard, sin nueva build) //
+    //  "event_enabled" (bool), "event_text_es" / "event_text_en" (string), "event_color" (string, ej "#FFB000") //
+    public static bool   EventEnabled { get; private set; }
+    public static string EventTextEs  { get; private set; } = "";
+    public static string EventTextEn  { get; private set; } = "";
+    public static Color  EventColor   { get; private set; } = new Color(1f, 0.69f, 0f);
+    public static string EventText => Loc.IsEnglish && !string.IsNullOrEmpty(EventTextEn) ? EventTextEn : EventTextEs;
     public static DateTime LastFetch { get; private set; }
     public static event Action OnConfigApplied;
 
@@ -95,7 +103,11 @@ public class LiveOpsManager : MonoBehaviour
         DuelConfig.MaxRewind       = cfg.GetFloat("max_rewind",       DuelConfig.MaxRewind);
         DuelConfig.ResolveBuffer   = cfg.GetFloat("resolve_buffer",   DuelConfig.ResolveBuffer);
         DuelConfig.ActionGrace     = cfg.GetFloat("action_grace",     DuelConfig.ActionGrace);
-        Debug.Log("[LiveOps] " + LastStatus + "\n" + string.Join("\n", DuelConfig.Describe()));
+        EventEnabled = cfg.GetBool("event_enabled", false);
+        EventTextEs  = cfg.GetString("event_text_es", "");
+        EventTextEn  = cfg.GetString("event_text_en", "");
+        if (ColorUtility.TryParseHtmlString(cfg.GetString("event_color", "#FFB000"), out Color c)) EventColor = c;
+        Debug.Log("[LiveOps] " + LastStatus + "\n" + string.Join("\n", DuelConfig.Describe()) + $"\nEvento: {(EventEnabled ? EventText : "apagado")}");
 
         // En una sala: el Master publica, los demas vuelven a la config de la sala //
             if (PhotonNetwork.InRoom)

@@ -119,11 +119,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 990000000013
-    m_Localized: "ONE action: Left click: shoot  \u00B7  Right click: reload  \u00B7  Middle click: horn"
+    m_Localized: "ONE action: Left click: shoot  \u00B7  Right click or R: reload   |   Free: F or middle click: horn"
     m_Metadata:
       m_Items: []
   - m_Id: 990000000014
-    m_Localized: "WASD/QE: move (S: hide)  \u00B7  Middle click: horn"
+    m_Localized: "WASD/QE: move (S: hide)  \u00B7  F or middle click: horn"
     m_Metadata:
       m_Items: []
   - m_Id: 990000000015
@@ -260,6 +260,70 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 990000000048
     m_Localized: "YOU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000100
+    m_Localized: "Score  {0} {1} - {2} {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000101
+    m_Localized: "Color"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000110
+    m_Localized: "You can't use the horn while hidden in the action phase"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000111
+    m_Localized: "Wait until you recover"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000112
+    m_Localized: "No connection"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000113
+    m_Localized: "You can't use the horn right now"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000114
+    m_Localized: "No horn charges left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000120
+    m_Localized: "That room has a duel in progress. Try again in a few seconds."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000121
+    m_Localized: "Your name (Enter to save)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000122
+    m_Localized: "Type your name..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000130
+    m_Localized: "Weather unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000140
+    m_Localized: "Back to the room in {0}..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000141
+    m_Localized: "Rematch in {0}..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000150
+    m_Localized: "BACK TO THE DUEL ({0}s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000151
+    m_Localized: "Rejoining the duel..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000152
+    m_Localized: "Couldn't rejoin the duel (it ended or time ran out)."
     m_Metadata:
       m_Items: []
   references:

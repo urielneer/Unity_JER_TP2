@@ -119,11 +119,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 990000000013
-    m_Localized: "UNA acci\u00F3n: Click izq: disparar  \u00B7  Click der: recargar  \u00B7  Click medio: bocina"
+    m_Localized: "UNA acci\u00F3n: Click izq: disparar  \u00B7  Click der o R: recargar   |   Libre: F o click medio: bocina"
     m_Metadata:
       m_Items: []
   - m_Id: 990000000014
-    m_Localized: "WASD/QE: moverte (S: esconderte)  \u00B7  Click medio: bocina"
+    m_Localized: "WASD/QE: moverte (S: esconderte)  \u00B7  F o click medio: bocina"
     m_Metadata:
       m_Items: []
   - m_Id: 990000000015
@@ -260,6 +260,70 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 990000000048
     m_Localized: "VOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000100
+    m_Localized: "Marcador  {0} {1} - {2} {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000101
+    m_Localized: "Color"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000110
+    m_Localized: "No pod\u00E9s tocar la bocina escondido en la fase de acci\u00F3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000111
+    m_Localized: "Esper\u00E1 a recuperarte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000112
+    m_Localized: "Sin conexi\u00F3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000113
+    m_Localized: "Ahora no se puede tocar la bocina"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000114
+    m_Localized: "No te quedan bocinazos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000120
+    m_Localized: "Esa sala tiene un duelo en curso. Prob\u00E1 en unos segundos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000121
+    m_Localized: "Tu nombre (Enter para guardar)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000122
+    m_Localized: "Escrib\u00ED tu nombre..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000130
+    m_Localized: "Clima no disponible"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000140
+    m_Localized: "Volviendo a la sala en {0}..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000141
+    m_Localized: "Revancha en {0}..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000150
+    m_Localized: "VOLVER A LA PARTIDA ({0}s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000151
+    m_Localized: "Volviendo a la partida..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000152
+    m_Localized: "No se pudo volver a la partida (ya termin\u00F3 o venci\u00F3 el tiempo)."
     m_Metadata:
       m_Items: []
   references:

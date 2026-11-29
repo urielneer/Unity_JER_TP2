@@ -8,6 +8,13 @@ public class Climate : MonoBehaviour
 {
     [SerializeField] private Graphic _overlay;      // Si queda vacio usa la Image del mismo objeto //
     [SerializeField] private float _pulseSpeed = 6f; // Para el relampago de la tormenta //
+    [Header(" Fondo por clima (opcional)")]
+    [Tooltip("Image del fondo del escenario. Si queda vacio no se cambia el fondo")]
+    [SerializeField] private Image _background;
+    [Tooltip("Orden: Despejado, Nublado, Niebla, Lluvia, Nieve, Tormenta. Los que queden vacios usan el fondo original")]
+    [SerializeField] private Sprite[] _backgroundsByWeather = new Sprite[6];
+    [SerializeField] private Sprite _backgroundNight;
+    private Sprite _originalBackground;
 
     private WeatherService.WeatherKind _kind = WeatherService.WeatherKind.Clear;
     private Color _baseColor = new Color(1f, 1f, 1f, 0f);
@@ -17,6 +24,11 @@ public class Climate : MonoBehaviour
     {
         if (_overlay == null) _overlay = GetComponent<Graphic>();
         if (_overlay != null) _overlay.raycastTarget = false;
+        // Si no lo asignaron, buscar el "Background" del Perspective (mismo HUD) //
+            if (_background == null)
+                foreach (Image img in transform.root.GetComponentsInChildren<Image>(true))
+                    if (img.name == "Background") { _background = img; break; }
+        if (_background != null) _originalBackground = _background.sprite;
     }
 
     private void OnEnable()
@@ -37,7 +49,13 @@ public class Climate : MonoBehaviour
         {
             _baseColor = new Color(1f, 1f, 1f, 0f);
             if (_overlay != null) _overlay.color = _baseColor;
-            if (DuelHUD.Exists) DuelHUD.Instance.SetWeather("");
+            if (DuelHUD.Exists)
+            {
+                bool failed = Photon.Pun.PhotonNetwork.InRoom && Photon.Pun.PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue(WeatherService.KeyOk, out object o) && o is bool b && !b;
+                DuelHUD.Instance.SetWeather(failed ? Loc.Get("ClimaNoDisponible", "Clima no disponible") : "");
+                DuelHUD.Instance.Weather.SetKind(WeatherService.WeatherKind.Clear, false);
+            }
+            if (_background != null && _originalBackground != null) _background.sprite = _originalBackground;
             return;
         }
         switch (_kind)
@@ -53,6 +71,16 @@ public class Climate : MonoBehaviour
             if (!isDay) _baseColor = new Color(_baseColor.r * 0.4f, _baseColor.g * 0.4f, _baseColor.b * 0.6f, Mathf.Max(_baseColor.a, 0.35f));
         if (_overlay != null) _overlay.color = _baseColor;
         DuelHUD.Instance.SetWeather($"{city}: {WeatherService.Describe(_kind)} {temp:0}°C");
+        // Lluvia / nieve animada //
+            DuelHUD.Instance.Weather.SetKind(_kind, true);
+        // Fondo segun clima (si asignaron sprites) //
+            if (_background != null)
+            {
+                Sprite s = null;
+                if (!isDay && _backgroundNight != null) s = _backgroundNight;
+                else if (_backgroundsByWeather != null && (int)_kind < _backgroundsByWeather.Length) s = _backgroundsByWeather[(int)_kind];
+                _background.sprite = s != null ? s : _originalBackground;
+            }
     }
 
     private void Update()

@@ -7,7 +7,7 @@ using Photon.Realtime;
 using static CustomExtension.ArrayExtensions;
 using System;
 
-public class AudioManager : BaseManager<CharacterManager>
+public class AudioManager : BaseManager<AudioManager>
 {
     #region    Variables
     #endregion Variables

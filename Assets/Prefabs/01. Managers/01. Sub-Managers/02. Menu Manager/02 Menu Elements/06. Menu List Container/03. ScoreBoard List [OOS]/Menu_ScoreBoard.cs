@@ -117,7 +117,13 @@ public class Menu_ScoreBoard : BaseMenuElement
                 private void RPC_RemoveSelfFromMaster(string Str_Player)
                 {
                     // Remove //
-                        (I_Ctm_MLCSB_Container.FindTroughName(Str_Player)).RemoveElement();
+                        // El Scoreboard viejo no tiene filas en este juego: FindTroughName devolvia null y tiraba //
+                        // NullReferenceException. En el HOST este RPC corre en el mismo momento (dentro de LeaveGame) //
+                        // y la excepcion cortaba la salida: por eso el host no podia tocar "Leave Game" //
+                        if (I_Ctm_MLCSB_Container == null) return;
+                        var Ctm_Row = I_Ctm_MLCSB_Container.FindTroughName(Str_Player);
+                        if (Ctm_Row == null) return;
+                        Ctm_Row.RemoveElement();
                         I_Ctm_MLCSB_Container.Rearrange();
                     // Force Update Other Client's Scoreboard Prefab //
                         GetObjectList(out object[] Obj_A1_List);

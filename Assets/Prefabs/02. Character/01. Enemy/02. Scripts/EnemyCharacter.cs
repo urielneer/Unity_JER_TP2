@@ -103,6 +103,9 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                     I_Flt_MovementSpeed =_movementSpeed; 
                     I_Flt_MovementCoyoteTime = _movementCoyoteTime;
                     I_Anim_Character = _animator;
+                    // La pausa APAGA el HUD (que contiene a los personajes). Sin esto, al volver el Animator //
+                    // arrancaba de cero en la posicion inicial y el personaje quedaba trabado hasta la otra fase //
+                        if (I_Anim_Character != null) I_Anim_Character.keepAnimatorStateOnDisable = true;
         
                     R_Vec2_OldLocation = new Vector2(+0.00f, +1.00f);
                     R_Int_LocationIndex = 2;
@@ -198,6 +201,13 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                 }
                 // Seguro: si el aviso de "termino la animacion" se pierde por lag, no dejar al rival trabado //
                 private float R_Flt_BusyTimer;
+                // Volver de la pausa: forzar a la copia del rival a su ultimo estado conocido //
+                public void RestoreAfterPause()
+                {
+                    R_Bool_IsRelocating = false;
+                    ResetAnimBooleans(true, R_Int_LocationIndex == 5 ? 0 : -1);
+                    UpdateAnimator();
+                }
                 public void Watchdog(float Flt_DT)
                 {
                     bool Bool_Busy = R_Bool_IsDamaged || R_Bool_IsShooting || R_Bool_IsReloading || R_Bool_IsWindhorning || R_Bool_IsStunned || R_Bool_IsHealing || R_Bool_IsFullReloading;
@@ -216,6 +226,46 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                         I_Anim_Character.Update(0f);
                     }
                     OnStartUp();
+                    // Arrancar visible en la posicion inicial (arriba al medio) //
+                        ResetAnimBooleans(true, -1);
+                        UpdateAnimator();
+                }
+                // ===== Reconciliacion de posicion ===== //
+                // El movimiento del rival llega como INPUT (RPC_NotifyMovementUpdate) y esta copia lo vuelve a //
+                // simular con su propio Animator. Si el input llega mientras esta copia esta ocupada (dañada, //
+                // disparando, a mitad de una animacion) se guarda unos ms y despues se DESCARTA: ahi las dos //
+                // pantallas quedaban distintas para siempre. Ahora, ademas, cada jugador publica su posicion //
+                // ABSOLUTA (Player Property "loc") y si esta copia no coincide por mas de unos ms, se corrige. //
+                private float R_Flt_MismatchTimer;
+                public void Reconcile(int Int_TrueIndex, float Flt_DT)
+                {
+                    bool Bool_Match = Int_TrueIndex == R_Int_LocationIndex && R_Bool_IsHiding == (Int_TrueIndex == 5);
+                    bool Bool_Busy = !R_Bool_HasReachedLocation || R_Bool_IsDamaged || R_Bool_IsShooting || R_Bool_IsStunned || R_Bool_IsReloading || R_Bool_IsWindhorning;
+                    if (Bool_Match) { R_Flt_MismatchTimer = 0f; return; }
+                    R_Flt_MismatchTimer += Flt_DT;
+                    // Darle tiempo a la animacion normal; si sigue mal (o quedo trabada), corregir //
+                        if (R_Flt_MismatchTimer < (Bool_Busy ? 1.5f : 0.4f)) return;
+                    Debug.Log($"[Duel] Corrigiendo posicion del rival: {R_Int_LocationIndex} -> {Int_TrueIndex}");
+                    R_Flt_MismatchTimer = 0f;
+                    R_Int_LocationIndex = Int_TrueIndex;
+                    R_Bool_IsRelocating = false;
+                    R_Vec2_StashedLocation = new Vector2();
+                    R_Bool_WasMovementCTEnabled = false;
+                    ResetAnimBooleans(true, Int_TrueIndex == 5 ? 0 : -1);
+                    UpdateAnimator();
+                }
+                // Info para el panel F1 (diagnostico de "no veo al rival") //
+                public string DebugState()
+                {
+                    UnityEngine.UI.Image Img = GetComponent<UnityEngine.UI.Image>();
+                    string Str_Img = Img == null ? "sin Image" : $"Image enabled={Img.enabled} alpha={Img.color.a:0.00} sprite={(Img.sprite != null ? Img.sprite.name : "null")}";
+                    string Str_Clip = "-";
+                    if (I_Anim_Character != null)
+                    {
+                        AnimatorClipInfo[] Arr = I_Anim_Character.GetCurrentAnimatorClipInfo(0);
+                        if (Arr != null && Arr.Length > 0 && Arr[0].clip != null) Str_Clip = Arr[0].clip.name;
+                    }
+                    return $"Rival: activo={gameObject.activeInHierarchy} pos={R_Int_LocationIndex} escondido={R_Bool_IsHiding} clip={Str_Clip}\n{Str_Img} escala={transform.lossyScale.x:0.00}";
                 }
                 public void Damage() { Damage(true); }
                 public void Damage(bool Bool_NotifyOthers)

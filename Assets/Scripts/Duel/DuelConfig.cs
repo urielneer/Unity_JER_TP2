@@ -13,7 +13,7 @@ public static class DuelConfig
         public static int   MaxHealth          = 3;     // "max_health" //
         public static int   MaxAmmo            = 6;     // "max_ammo" //
         public static int   HornCharges        = 2;     // "horn_charges" //
-        public static float StunSeconds        = 2.5f;  // "stun_seconds" //
+        public static float StunSeconds        = 3f;    // "stun_seconds" //
         public static float IntroSeconds       = 4f;    // "intro_seconds" //
         public static float PrepSeconds        = 8f;    // "prep_seconds" //
         public static float ActionSeconds      = 6f;    // "action_seconds" //

@@ -99,7 +99,7 @@ public class MenuListContainerScoreBoard : BaseMenuListContainer
                 foreach (Transform Trns_Temp in this.transform)
                 { 
                     Trns_Temp.TryGetComponent<MenuListElementScoreBoard>(out MenuListElementScoreBoard Ctm_MLSBE_Temp);
-                    if (Ctm_MLSBE_Temp.Values.Name == Str_Name) return Ctm_MLSBE_Temp;
+                    if (Ctm_MLSBE_Temp != null && Ctm_MLSBE_Temp.Values.Name == Str_Name) return Ctm_MLSBE_Temp;
                 }
                 return null;
             }

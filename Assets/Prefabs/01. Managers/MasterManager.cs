@@ -6,6 +6,9 @@ using UnityEngine.SceneManagement;
 #region    ...
 #endregion ...
 
+// Corre ANTES que cualquier otro script (incluido PhotonView) para poder apagar la copia duplicada //
+// del Master Manager que trae la escena del menu antes de que sus PhotonViews se registren //
+[DefaultExecutionOrder(-30000)]
 public class MasterManager : BaseManager<MasterManager>
 {
     #region    Variables
@@ -77,6 +80,15 @@ public class MasterManager : BaseManager<MasterManager>
                         if (_networkManager != null) _instance._networkManager =   (NetworkManager) UpdateSubManager(_instance._networkManager, _networkManager, _networkManager.gameObject);
                         if (_inputManager   != null) _instance._inputManager = (CustomInputManager) UpdateSubManager(_instance._inputManager, _inputManager, _inputManager.gameObject);
                         if (_audioManager   != null) _instance._audioManager =       (AudioManager) UpdateSubManager(_instance._audioManager, _audioManager, _audioManager.gameObject);
+                        // BUG DE LA PANTALLA AZUL: al volver a la escena del menu, esta copia tiene PhotonViews con //
+                        // los MISMOS ViewID que los managers que ya viven en DontDestroyOnLoad. Photon, al ver el //
+                        // duplicado, DESTRUYE EL VIEJO (Game Manager, Network Manager, Waiting Room...) y despues esta //
+                        // copia se destruye sola => no quedaba ningun manager ni menu. Apagandola ACA, sus hijos nunca //
+                        // corren Awake y Photon nunca ve los duplicados //
+                        Debug.Log("[Game Manager] Master Manager duplicado de la escena descartado (se mantiene el original)");
+                        gameObject.SetActive(false);
+                        Destroy(gameObject);
+                        return;
                     }
                 // Resume Base //
                     base.Awake();
@@ -159,6 +171,14 @@ public class MasterManager : BaseManager<MasterManager>
             private async void OnSceneLoaded(Scene Scn_Scene, LoadSceneMode LSM_Mode)
             #pragma warning restore CS1998
             {
+                StartUpOncePerFrame();
+            }
+            // El arranque puede venir de aca o de ManagersBootstrap (primer arranque): nunca dos veces //
+            private int R_Int_LastStartupFrame = -1;
+            public void StartUpOncePerFrame()
+            {
+                if (R_Int_LastStartupFrame == Time.frameCount) return;
+                R_Int_LastStartupFrame = Time.frameCount;
                 OnStartUp();
             }
         #endregion Scene Subscription Methods

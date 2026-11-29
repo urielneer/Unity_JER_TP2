@@ -46,6 +46,8 @@ public class GameResultScreen : MonoBehaviour
     #endregion Variables
     #region    Methods
         #region    API
+            // Texto de la cuenta regresiva ({0} = segundos). Lo ajusta el GameManager segun el caso //
+            public static string CountdownFormat = "Nueva ronda en {0}...";
             public static void Show(bool Bool_IWon, string Str_Reason, float Flt_RestartSeconds)
             {
                 GetInstance().Display(Bool_IWon, Str_Reason, Flt_RestartSeconds);
@@ -134,11 +136,11 @@ public class GameResultScreen : MonoBehaviour
                 float Flt_Remaining = Flt_Seconds;
                 while (Flt_Remaining > 0f)
                 {
-                    R_Lbl_Countdown.SetText("Nueva ronda en " + Mathf.CeilToInt(Flt_Remaining) + "...");
+                    R_Lbl_Countdown.SetText(string.Format(CountdownFormat, Mathf.CeilToInt(Flt_Remaining)));
                     yield return new WaitForSecondsRealtime(0.25f);
                     Flt_Remaining -= 0.25f;
                 }
-                R_Lbl_Countdown.SetText("Reiniciando...");
+                R_Lbl_Countdown.SetText("...");
                 R_Crtn_Countdown = null;
             }
         #endregion Display

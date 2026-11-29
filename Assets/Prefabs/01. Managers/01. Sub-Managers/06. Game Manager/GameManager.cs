@@ -77,6 +77,7 @@ public class GameManager : BaseManager<GameManager>
             private int M_Int_ActionPhaseId = -1;
             private double M_Dbl_ActionStart, M_Dbl_ActionEnd;
             private bool M_Bool_WeatherRequested = false;
+            private int M_Int_BackActor = 0;
         #endregion Estado del Master
 
         private const int StartLocation = 2; // Arriba al medio (ver PlayerCharacter) //
@@ -96,15 +97,221 @@ public class GameManager : BaseManager<GameManager>
                     EnsureService<LiveOpsManager>();
                     EnsureService<WeatherService>();
                     EnsureService<VoiceChatController>();
+                    EnsureService<CharacterColorService>();
+                    EnsureService<LocaleFlagWidget>();
+                    EnsureService<PlayerNameService>();
+                    EnsureService<RejoinService>();
                     _ = DuelHUD.Instance;
             }
+            // ===== Robustez de menus ===== //
+            private bool R_Bool_PendingLobbyMenu;
+            private float R_Flt_InvisibleMenuTimer;
+            private bool R_Bool_RejoinPending;
+            private float R_Flt_PendingLobbyTimer;
+            private string R_Str_LastMenu = "";
+
+            // El Canvas de los menus es "Screen Space - Camera": si al cambiar de escena queda apuntando a //
+            // la camara de la escena anterior (destruida), los menus no se dibujan y se ve solo el fondo azul //
+            private void EnsureMenuCamera()
+            {
+                if (MasterManager.Instance == null || MasterManager.Instance.MenuManager == null) return;
+                Canvas Cnv = MasterManager.Instance.MenuManager.GetComponent<Canvas>();
+                if (Cnv == null || Cnv.renderMode == RenderMode.ScreenSpaceOverlay) return;
+                // La camara correcta es la de la escena ACTIVA (no una de la escena anterior ni de un //
+                // Master Manager duplicado que se esta destruyendo) //
+                    Scene Scn_Active = SceneManager.GetActiveScene();
+                    Camera Cam_Current = Cnv.worldCamera;
+                    bool Bool_Ok = Cam_Current != null && Cam_Current.isActiveAndEnabled && Cam_Current.gameObject.scene == Scn_Active;
+                    if (Bool_Ok) return;
+                    Camera Cam_New = null;
+                    foreach (GameObject GObj in Scn_Active.GetRootGameObjects())
+                    {
+                        Camera Cam = GObj.GetComponentInChildren<Camera>();
+                        if (Cam != null && Cam.isActiveAndEnabled) { Cam_New = Cam; break; }
+                    }
+                    if (Cam_New == null) Cam_New = Camera.main;
+                    if (Cam_New != null && Cam_New != Cam_Current)
+                    {
+                        Debug.Log($"[Menus] Canvas de menus reasignado a la camara '{Cam_New.name}' (escena {Scn_Active.buildIndex}). Antes: {(Cam_Current != null ? Cam_Current.name : "ninguna")}");
+                        Cnv.worldCamera = Cam_New;
+                    }
+            }
+
+            // Al volver a la escena de menu sin salir de la sala, asegurar que se vea la sala de espera; //
+            // y si NO estoy en sala pero quedo un menu de partida abierto, mostrar el titulo //
+            private void EnsureLobbyMenu()
+            {
+                if (MasterManager.Instance == null || MasterManager.Instance.MenuManager == null) return;
+                BaseMenuType Ctm_Current = MasterManager.Instance.MenuManager.CurrentMenu;
+                string Str_Current = Ctm_Current != null ? Ctm_Current.MenuName : "";
+                if (R_Bool_PendingLobbyMenu)
+                {
+                    R_Flt_PendingLobbyTimer += Time.deltaTime;
+                    if (!PhotonNetwork.InRoom || R_Flt_PendingLobbyTimer > 3f) { R_Bool_PendingLobbyMenu = false; return; }
+                    if (Str_Current != "WaitingRoom" || R_Flt_PendingLobbyTimer < 0.3f)
+                    {
+                        MasterManager.Instance.MenuManager.OpenMenu("WaitingRoom");
+                        BaseMenuType Ctm_BMT = MasterManager.Instance.MenuManager.GetMenuReference("WaitingRoom");
+                        if (Ctm_BMT != null && Ctm_BMT.TryGetComponent<MenuTypeWaitingRoom>(out MenuTypeWaitingRoom Ctm_MTWR)) Ctm_MTWR.RefreshFromPhoton();
+                    }
+                    else R_Bool_PendingLobbyMenu = false;
+                    return;
+                }
+                if (!PhotonNetwork.InRoom && PhotonNetwork.IsConnectedAndReady && (Str_Current == "" || Str_Current == "HUD" || Str_Current == "PauseMenu" || Str_Current == "Scoreboard"))
+                    MasterManager.Instance.MenuManager.OpenMenu("TitleMenu");
+                // Red de seguridad: si el menu actual no se esta mostrando (destruido o inactivo), reabrir uno valido //
+                    bool Bool_Invisible = Ctm_Current == null || !Ctm_Current.gameObject.activeInHierarchy;
+                    R_Flt_InvisibleMenuTimer = Bool_Invisible ? R_Flt_InvisibleMenuTimer + Time.unscaledDeltaTime : 0f;
+                    if (R_Flt_InvisibleMenuTimer > 0.75f)
+                    {
+                        R_Flt_InvisibleMenuTimer = 0f;
+                        string Str_Target = PhotonNetwork.InRoom ? "WaitingRoom" : "TitleMenu";
+                        Debug.LogWarning($"[Menus] El menu '{Str_Current}' no se esta mostrando. Reabriendo {Str_Target}. {MenuDiagnostics()}");
+                        MasterManager.Instance.MenuManager.OpenMenu(Str_Target);
+                    }
+            }
+
+            // Pausa: la tecla ESC pertenece al mapa "Player", que se APAGA al pausar (no se podia salir con //
+            // ESC), y el boton "Return" del prefab no tenia ninguna accion asignada. Ademas, al reactivar los //
+            // controles con ESC todavia apretado, Unity lo tomaba como un ESC nuevo y volvia a abrir la pausa. //
+            private bool R_Bool_EnableWhenEscReleased;
+            private bool R_Bool_ReturnWired;
+            private void HandlePauseMenu()
+            {
+                if (MasterManager.Instance == null || MasterManager.Instance.MenuManager == null) return;
+                WirePauseReturnButton();
+                BaseMenuType Ctm_Current = MasterManager.Instance.MenuManager.CurrentMenu;
+                string Str_Current = Ctm_Current != null ? Ctm_Current.MenuName : "";
+                UnityEngine.InputSystem.Keyboard Kb = UnityEngine.InputSystem.Keyboard.current;
+                // ESC dentro de la pausa (solo si la pausa ya estaba abierta el frame anterior) //
+                    if (Str_Current == "PauseMenu" && R_Str_LastMenu == "PauseMenu" && Kb != null && Kb.escapeKey.wasPressedThisFrame)
+                    {
+                        ResumeFromPause();
+                        Str_Current = "HUD";
+                    }
+                // Restaurar personajes despues de la pausa //
+                    if (R_Bool_RestoreAfterPause && Str_Current == "HUD")
+                    {
+                        R_Bool_RestoreAfterPause = false;
+                        if (OwnPlayer != null) OwnPlayer.RestoreAfterPause();
+                        if (EnemyPlayer != null) EnemyPlayer.RestoreAfterPause();
+                    }
+                // Si se volvio de la pausa por el camino original (ESC con el handler del proyecto) tambien restaurar //
+                    if (R_Str_LastMenu == "PauseMenu" && Str_Current == "HUD" && !R_Bool_EnableWhenEscReleased) R_Bool_RestoreAfterPause = true;
+                // Reactivar los controles recien cuando se SUELTA el ESC //
+                    if (R_Bool_EnableWhenEscReleased && (Kb == null || !Kb.escapeKey.isPressed))
+                    {
+                        R_Bool_EnableWhenEscReleased = false;
+                        if (Str_Current == "HUD") MasterManager.Instance.InputManager.EnableInputPlayerActions();
+                    }
+                R_Str_LastMenu = Str_Current;
+            }
+            // En el nivel y dentro de la sala nunca puede quedar abierto un menu del lobby (Titulo, Buscar //
+            // Sala, Sala de espera, Cargando...). Pasaba al volver a la partida: quedaba el Titulo encima //
+            private float R_Flt_WrongMenuTimer;
+            public static bool IsLobbyMenu(string Str_Name) =>
+                Str_Name == "" || Str_Name == "TitleMenu" || Str_Name == "FindRoomMenu" || Str_Name == "CreateRoomMenu" ||
+                Str_Name == "WaitingRoom" || Str_Name == "LoadingMenu";
+            private void EnsureGameMenu()
+            {
+                if (MasterManager.Instance == null || MasterManager.Instance.MenuManager == null) return;
+                BaseMenuType Ctm_Current = MasterManager.Instance.MenuManager.CurrentMenu;
+                string Str_Current = Ctm_Current != null ? Ctm_Current.MenuName : "";
+                bool Bool_Wrong = PhotonNetwork.InRoom && PhotonNetwork.NetworkClientState == Photon.Realtime.ClientState.Joined
+                                  && (IsLobbyMenu(Str_Current) || !Ctm_Current.gameObject.activeInHierarchy);
+                R_Flt_WrongMenuTimer = Bool_Wrong ? R_Flt_WrongMenuTimer + Time.unscaledDeltaTime : 0f;
+                if (R_Flt_WrongMenuTimer < 0.5f) return;
+                R_Flt_WrongMenuTimer = 0f;
+                Debug.LogWarning($"[Menus] En partida con el menu '{Str_Current}' abierto: se abre el HUD");
+                MasterManager.Instance.MenuManager.OpenMenu("HUD");
+                MasterManager.Instance.InputManager.EnableInputPlayerActions();
+                R_Bool_RestoreAfterPause = true;
+            }
+
+            // Deja en la Console el estado de los menus cada vez que cambia el menu actual o la escena, //
+            // y 1 s despues (para ver si el menu quedo realmente visible) //
+            private string R_Str_LastDiagKey = "";
+            private float R_Flt_DiagRecheck = -1f;
+            private void LogMenuChanges()
+            {
+                if (MasterManager.Instance == null || MasterManager.Instance.MenuManager == null) return;
+                BaseMenuType Ctm_Current = MasterManager.Instance.MenuManager.CurrentMenu;
+                string Str_Key = SceneManager.GetActiveScene().buildIndex + "|" + (Ctm_Current != null ? Ctm_Current.MenuName + Ctm_Current.GetInstanceID() : "none");
+                if (Str_Key != R_Str_LastDiagKey)
+                {
+                    R_Str_LastDiagKey = Str_Key;
+                    Debug.Log("[Menus] " + MenuDiagnostics());
+                    R_Flt_DiagRecheck = 1f;
+                }
+                if (R_Flt_DiagRecheck > 0f)
+                {
+                    R_Flt_DiagRecheck -= Time.unscaledDeltaTime;
+                    if (R_Flt_DiagRecheck <= 0f) Debug.Log("[Menus] (1s despues) " + MenuDiagnostics());
+                }
+            }
+
+            // Diagnostico para el panel F1 //
+            public string MenuDiagnostics()
+            {
+                if (MasterManager.Instance == null || MasterManager.Instance.MenuManager == null) return "MenuManager: NULL";
+                BaseMenuType Ctm_Current = MasterManager.Instance.MenuManager.CurrentMenu;
+                Canvas Cnv = MasterManager.Instance.MenuManager.GetComponent<Canvas>();
+                string Str_Cam = Cnv == null ? "sin Canvas" : Cnv.renderMode == RenderMode.ScreenSpaceOverlay ? "Overlay" :
+                                 Cnv.worldCamera == null ? "camara NULL" : $"{Cnv.worldCamera.name} (escena {Cnv.worldCamera.gameObject.scene.buildIndex}, activa={Cnv.worldCamera.isActiveAndEnabled})";
+                bool Bool_MenuActive = Ctm_Current != null && Ctm_Current.gameObject.activeInHierarchy;
+                int Int_Masters = FindObjectsByType<MasterManager>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
+                int Int_MenuMgrs = FindObjectsByType<MenuManager>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
+                string Str_Owner = Ctm_Current != null ? Ctm_Current.transform.root.name + "/" + Ctm_Current.gameObject.scene.name : "-";
+                return $"Escena {SceneManager.GetActiveScene().buildIndex} · Menu: {(Ctm_Current != null ? Ctm_Current.MenuName : "ninguno")} (visible={Bool_MenuActive}, de {Str_Owner}) · Canvas: {(Cnv != null && Cnv.enabled)} · Camara: {Str_Cam} · Masters: {Int_Masters} · MenuMgrs: {Int_MenuMgrs}";
+            }
+            public void ResumeFromPause()
+            {
+                MasterManager.Instance.MenuManager.OpenMenu("HUD");
+                R_Bool_EnableWhenEscReleased = true;
+                R_Bool_RestoreAfterPause = true; // se hace el frame siguiente, con el HUD ya activo //
+            }
+            private bool R_Bool_RestoreAfterPause;
+            private void WirePauseReturnButton()
+            {
+                if (R_Bool_ReturnWired) return;
+                BaseMenuType Ctm_Pause = MasterManager.Instance.MenuManager.GetMenuReference("PauseMenu");
+                if (Ctm_Pause == null) return;
+                foreach (Button Btn in Ctm_Pause.GetComponentsInChildren<Button>(true))
+                {
+                    TMP_Text Tmp = Btn.GetComponentInChildren<TMP_Text>(true);
+                    string Str_Label = Tmp != null ? Tmp.text.Trim().ToLowerInvariant() : "";
+                    if (Str_Label.Contains("return") || Str_Label.Contains("volver") || Str_Label.Contains("continuar") || Str_Label.Contains("resume"))
+                    {
+                        Btn.onClick.AddListener(ResumeFromPause);
+                        Debug.Log("[Game Manager] Boton de pausa '" + Tmp.text + "' conectado a Resume");
+                    }
+                }
+                R_Bool_ReturnWired = true;
+            }
+
             private void EnsureService<T>() where T : Component
             {
                 if (FindFirstObjectByType<T>() == null) gameObject.AddComponent<T>();
             }
             private void Update()
             {
-                if (SceneManager.GetActiveScene().buildIndex != 1) return;
+                // En los menus el cursor del sistema SIEMPRE tiene que verse. Antes dependia de la cadena //
+                // OnStartUp/OnFixedUpdate de los managers: si algo fallaba al volver al menu, quedaba oculto //
+                    LogMenuChanges();
+                    if (SceneManager.GetActiveScene().buildIndex == 0)
+                    {
+                        if (!Cursor.visible || Cursor.lockState != CursorLockMode.None) ShowCursor();
+                        EnsureMenuCamera();
+                        EnsureLobbyMenu();
+                        return;
+                    }
+                // Partida //
+                    EnsureMenuCamera();
+                    EnsureGameMenu();
+                    HandlePauseMenu();
+                // En partida: si hay una pantalla encima (resultado, pausa, error, panel F1) tambien mostrarlo //
+                    if (PhotonNetwork.InRoom && DuelState.CurrentPhase == DuelPhase.Ended)
+                        if (!Cursor.visible) ShowCursor();
                 if (!PhotonNetwork.InRoom) return;
                 LocalTick();
                 if (PhotonNetwork.IsMasterClient) MasterTick();
@@ -123,6 +330,17 @@ public class GameManager : BaseManager<GameManager>
                     {
                         case 0:
                             SetLocalInGame(false);
+                            // Volvimos a la sala de espera sin salir de la sala (fin por abandono del rival) //
+                                if (PhotonNetwork.InRoom)
+                                {
+                                    R_Bool_PendingLobbyMenu = true;
+                                    R_Flt_PendingLobbyTimer = 0f;
+                                    GameResultScreen.Hide();
+                                    ShowCursor();
+                                    MasterManager.Instance.MenuManager.OpenMenu("WaitingRoom");
+                                    BaseMenuType Ctm_BMT = MasterManager.Instance.MenuManager.GetMenuReference("WaitingRoom");
+                                    if (Ctm_BMT != null && Ctm_BMT.TryGetComponent<MenuTypeWaitingRoom>(out MenuTypeWaitingRoom Ctm_MTWR)) Ctm_MTWR.RefreshFromPhoton();
+                                }
                         break;
                         case 1: // Level //
                             MasterManager.Instance.MenuManager.OpenMenu("HUD");
@@ -148,6 +366,12 @@ public class GameManager : BaseManager<GameManager>
                 {
                     // Avisar que cargamos la escena (por si el primer intento fue antes de entrar a la sala) //
                         if (!R_Bool_InGameSent) SetLocalInGame(true);
+                    // Volvimos a la partida desde el menu: resincronizar todo //
+                        if (R_Bool_RejoinPending)
+                        {
+                            R_Bool_RejoinPending = false;
+                            OnLocalRejoined();
+                        }
                     // Detectar cambio de fase //
                         int Int_PhaseId = DuelState.CurrentPhaseId;
                         if (Int_PhaseId != R_Int_LastPhaseId)
@@ -157,9 +381,24 @@ public class GameManager : BaseManager<GameManager>
                             R_E_LastPhase = E_New;
                             R_Int_LastPhaseId = Int_PhaseId;
                         }
+                    // Atajos de teclado (por si el mouse no tiene boton del medio, ej. touchpad) //
+                    //  F = bocina   R = recargar //
+                        if (UnityEngine.InputSystem.Keyboard.current != null && OwnPlayer != null && !IsTypingInUI())
+                        {
+                            if (UnityEngine.InputSystem.Keyboard.current.fKey.wasPressedThisFrame) OwnPlayer.OnStartedWindhorn();
+                            if (UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame) OwnPlayer.OnStartedReloading();
+                        }
                     // Seguro contra trabas del jugador local //
                         if (OwnPlayer != null) OwnPlayer.Watchdog(Time.deltaTime);
                         if (EnemyPlayer != null) EnemyPlayer.Watchdog(Time.deltaTime);
+                    // Correccion de la posicion del rival contra su estado publicado //
+                        if (EnemyPlayer != null && DuelState.CurrentPhase != DuelPhase.Waiting)
+                        {
+                            int Int_Enemy = DuelState.OpponentOf(DuelState.LocalActor);
+                            if (Int_Enemy != 0 && PhotonNetwork.CurrentRoom.Players.TryGetValue(Int_Enemy, out Player PUNPl_Enemy)
+                                && PUNPl_Enemy.CustomProperties.TryGetValue(PlayerCharacter.LocationPropKey, out object Obj_Loc) && Obj_Loc is int Int_Loc)
+                                EnemyPlayer.Reconcile(LocationHistory.Mirror(Int_Loc), Time.deltaTime);
+                        }
                     // Timer del prefab HUD (si esta cableado) //
                         if (_timerText != null) _timerText.text = Mathf.CeilToInt(DuelState.PhaseTimeLeft).ToString("D2");
                 }
@@ -193,6 +432,15 @@ public class GameManager : BaseManager<GameManager>
                     }
                 }
 
+                // Si se esta escribiendo en el chat, las teclas no son atajos //
+                private static bool IsTypingInUI()
+                {
+                    UnityEngine.EventSystems.EventSystem Es = UnityEngine.EventSystems.EventSystem.current;
+                    if (Es == null || Es.currentSelectedGameObject == null) return false;
+                    return Es.currentSelectedGameObject.GetComponent<TMP_InputField>() != null
+                        || Es.currentSelectedGameObject.GetComponent<InputField>() != null;
+                }
+
                 private void ShowEndScreen()
                 {
                     int Int_Winner = DuelState.Get(DuelState.Winner, 0);
@@ -203,6 +451,11 @@ public class GameManager : BaseManager<GameManager>
                                      : Loc.Get("FinAbandonoPerdiste", "Abandonaste el duelo."))
                         : (Bool_IWon ? Loc.Get("FinGanaste", "Le ganaste a {0}. ¡El pueblo es tuyo!", DuelState.NickOf(DuelState.OpponentOf(Int_Winner)))
                                      : Loc.Get("FinPerdiste", "{0} fue más rápido.", DuelState.NickOf(Int_Winner)));
+                    // Si el rival se fue no hay revancha: se vuelve a la sala de espera //
+                        bool Bool_RivalGone = Int_Reason == 1 && (PhotonNetwork.CurrentRoom == null || PhotonNetwork.CurrentRoom.PlayerCount < 2);
+                        GameResultScreen.CountdownFormat = Bool_RivalGone
+                            ? Loc.Get("FinVolviendoSala", "Volviendo a la sala en {0}...")
+                            : Loc.Get("FinRevancha", "Revancha en {0}...");
                     double Dbl_RestartAt = DuelState.Get(DuelState.RestartAt, 0d);
                     float Flt_Restart = (float)System.Math.Max(1d, Dbl_RestartAt - PhotonNetwork.Time);
                     GameResultScreen.Show(Bool_IWon, Str_Reason, Flt_Restart);
@@ -245,10 +498,20 @@ public class GameManager : BaseManager<GameManager>
                     DuelPhase E_Phase = DuelState.CurrentPhase;
                     if (!Connected || DuelState.IsStunned(DuelState.LocalActor)) return false;
                     if (DuelState.Get(DuelState.Horn(DuelState.LocalActor), 0) <= 0) return false;
-                    if (E_Phase == DuelPhase.Preparation) return true;
-                    return E_Phase == DuelPhase.Action && !UsedActionThisPhase;
+                    // La bocina NO gasta la accion de la fase (esta limitada por las cargas) //
+                    return E_Phase == DuelPhase.Preparation || E_Phase == DuelPhase.Action;
                 }
                 public int LocalAmmo => DuelState.Get(DuelState.Ammo(DuelState.LocalActor), 0);
+                // null = se puede tocar la bocina; si no, el motivo para mostrar //
+                public string HornBlockReason()
+                {
+                    DuelPhase E_Phase = DuelState.CurrentPhase;
+                    if (!Connected) return Loc.Get("HudSinConexion", "Sin conexión");
+                    if (E_Phase != DuelPhase.Preparation && E_Phase != DuelPhase.Action) return Loc.Get("HudBocinaFase", "Ahora no se puede tocar la bocina");
+                    if (DuelState.IsStunned(DuelState.LocalActor)) return Loc.Get("HudAturdido", "¡ATURDIDO! No podés actuar");
+                    if (DuelState.Get(DuelState.Horn(DuelState.LocalActor), 0) <= 0) return Loc.Get("HudBocinaSinCargas", "No te quedan bocinazos");
+                    return null;
+                }
                 public void MarkActionUsed()
                 {
                     if (DuelState.CurrentPhase == DuelPhase.Action) R_Int_UsedActionPhaseId = DuelState.CurrentPhaseId;
@@ -270,7 +533,6 @@ public class GameManager : BaseManager<GameManager>
                 }
                 public void RequestHorn()
                 {
-                    MarkActionUsed();
                     photonView.RPC(nameof(RPC_HornRequest), RpcTarget.MasterClient, DuelState.CurrentPhaseId, PhotonNetwork.Time);
                 }
                 // Cada vez que me muevo, el Master guarda donde estoy y cuando (para rebobinar) //
@@ -362,8 +624,10 @@ public class GameManager : BaseManager<GameManager>
 
                 // Pedido de resincronizacion: cada uno re-envia su posicion actual //
                 [PunRPC]
-                private void RPC_Resync()
+                private void RPC_Resync(PhotonMessageInfo PUNMI_Info)
                 {
+                    // El Master anota que el jugador que estaba pausado YA cargo la partida y esta listo //
+                        if (PhotonNetwork.IsMasterClient && PUNMI_Info.Sender != null) M_Int_BackActor = PUNMI_Info.Sender.ActorNumber;
                     if (OwnPlayer != null) OwnPlayer.BroadcastLocation();
                 }
             #endregion Resultados
@@ -393,6 +657,28 @@ public class GameManager : BaseManager<GameManager>
                             Tfm_Slot = _powerUpSlots[Int_Index];
                         }
                     _powerUp.Show(Int_Type, DuelState.Get(DuelState.PowerUpId, 0), Tfm_Slot);
+                }
+
+                // Entrar a una sala con un duelo en curso (no siendo uno de los dos duelistas) no esta permitido //
+                public override void OnJoinedRoom()
+                {
+                    if (PhotonSeamlessReconnection.IsReconnecting) return;
+                    DuelPhase E_Phase = DuelState.CurrentPhase;
+                    bool Bool_InProgress = E_Phase != DuelPhase.Waiting;
+                    int Int_Me = DuelState.LocalActor;
+                    bool Bool_IsDuelist = Int_Me == DuelState.Get(DuelState.PlayerA, 0) || Int_Me == DuelState.Get(DuelState.PlayerB, 0);
+                    // Uno de los duelistas volviendo a su partida (boton "Volver a la partida") //
+                        if (Bool_InProgress && Bool_IsDuelist)
+                        {
+                            R_Bool_RejoinPending = true;
+                            RejoinService.Forget();
+                            return;
+                        }
+                    if (Bool_InProgress && !Bool_IsDuelist)
+                    {
+                        Debug.LogWarning("[Game Manager] La sala tiene un duelo en curso: saliendo");
+                        MasterManager.Instance.NetworkManager.ForceReturnToTitle(Loc.Get("ErrorDueloEnCurso", "Esa sala tiene un duelo en curso. Probá en unos segundos."));
+                    }
                 }
 
                 // Volvi a la sala despues de un corte //
@@ -466,12 +752,10 @@ public class GameManager : BaseManager<GameManager>
                             if (Dbl_Restart > 0d && Dbl_Now >= Dbl_Restart)
                             {
                                 if (BothPlayersReady()) StartMatch();
-                                // El rival se fue: no hay revancha posible, volver al menu //
-                                else if (PhotonNetwork.CurrentRoom.PlayerCount < 2 && Dbl_Now >= Dbl_Restart + 2d)
-                                {
-                                    MSet(new Hashtable { { DuelState.RestartAt, 0d } });
-                                    MasterManager.Instance.NetworkManager.LeaveGame();
-                                }
+                                // El rival se fue: volver TODOS a la sala de espera con la sala ABIERTA, //
+                                // asi el que salio (u otro jugador) puede volver a entrar //
+                                else if (PhotonNetwork.CurrentRoom.PlayerCount < 2 && Dbl_Now >= Dbl_Restart + 1d)
+                                    ReturnToLobby();
                             }
                         break;
                     }
@@ -522,11 +806,13 @@ public class GameManager : BaseManager<GameManager>
                         M_Lst_Pending.Clear();
                         ResetHistories();
                     // Clima: una vez por sala, se comparte con los dos //
-                        if (!M_Bool_WeatherRequested && DuelConfig.WeatherEnabled)
+                        // Se vuelve a consultar en cada partida (el clima cambia, y si una consulta fallo se reintenta) //
+                        if (DuelConfig.WeatherEnabled)
                         {
                             M_Bool_WeatherRequested = true;
                             WeatherService.Instance?.FetchAndPublish();
                         }
+                    PhotonNetwork.CurrentRoom.IsOpen = false; // nadie entra a mitad del duelo //
                     Debug.Log($"[Game Manager] Duelo: {DuelState.NickOf(Int_A)} vs {DuelState.NickOf(Int_B)}");
                     SetPhase(DuelPhase.Intro, DuelConfig.IntroSeconds);
                 }
@@ -585,6 +871,7 @@ public class GameManager : BaseManager<GameManager>
                     M_Lst_Pending.Clear();
                     SetPhase(DuelPhase.Ended, DuelConfig.RestartDelay, new Hashtable
                     {
+                        { DuelState.Score(Int_Winner), MGet(DuelState.Score(Int_Winner), 0) + 1 },
                         { DuelState.Winner, Int_Winner },
                         { DuelState.WinReason, Int_Reason },
                         { DuelState.RestartAt, PhotonNetwork.Time + DuelConfig.RestartDelay },
@@ -592,6 +879,23 @@ public class GameManager : BaseManager<GameManager>
                 }
             #endregion Fases
 
+            #region    Volver a la sala de espera
+                private void ReturnToLobby()
+                {
+                    Debug.Log("[Game Manager] Volviendo a la sala de espera");
+                    Hashtable Hsh_Reset = new Hashtable
+                    {
+                        { DuelState.Phase, (int)DuelPhase.Waiting },
+                        { DuelState.PhaseId, MGet(DuelState.PhaseId, 0) + 1 },
+                        { DuelState.RestartAt, 0d }, { DuelState.Winner, 0 },
+                        { DuelState.PlayerA, 0 }, { DuelState.PlayerB, 0 }, { DuelState.PowerUpType, 0 },
+                    };
+                    // Marcador nuevo para el proximo rival //
+                        foreach (Player PUNPl in PhotonNetwork.CurrentRoom.Players.Values) Hsh_Reset[DuelState.Score(PUNPl.ActorNumber)] = 0;
+                    MSet(Hsh_Reset);
+                    MasterManager.Instance.NetworkManager.EndGame(); // LoadLevel(0) + sala abierta //
+                }
+            #endregion Volver a la sala de espera
             #region    Desconexiones (pausa / abandono)
                 // Devuelve true si cambio la fase //
                 private bool CheckDisconnections()
@@ -617,6 +921,7 @@ public class GameManager : BaseManager<GameManager>
 
                 private void Pause(int Int_Actor)
                 {
+                    M_Int_BackActor = 0;
                     DuelPhase E_Current = MPhase;
                     float Flt_Left = (float)System.Math.Max(0d, MGet(DuelState.PhaseStart, 0d) + MGet(DuelState.PhaseDuration, 0f) - PhotonNetwork.Time);
                     Debug.Log($"[Game Manager] Pausa: {DuelState.NickOf(Int_Actor)} se desconecto. Esperando {DuelConfig.ReconnectWait}s");
@@ -640,8 +945,10 @@ public class GameManager : BaseManager<GameManager>
                         EndMatch(Int_Other, 1);
                         return;
                     }
-                    if (!PUNPl.IsInactive)
+                    // Volvio a la sala Y ya cargo la escena (mando RPC_Resync): retomar //
+                    if (!PUNPl.IsInactive && M_Int_BackActor == Int_Who)
                     {
+                        M_Int_BackActor = 0;
                         // Volvio: retomar la fase donde estaba (minimo 1.5 s para que se ubique) //
                             DuelPhase E_Back = (DuelPhase)MGet(DuelState.PausedPhase, (int)DuelPhase.Preparation);
                             if (E_Back == DuelPhase.Paused || E_Back == DuelPhase.Waiting || E_Back == DuelPhase.Ended) E_Back = DuelPhase.Preparation;
@@ -768,15 +1075,15 @@ public class GameManager : BaseManager<GameManager>
                     double Dbl_T = System.Math.Min(Dbl_Time, PhotonNetwork.Time);
                     DuelPhase E_Phase = MPhase;
                     bool Bool_Valid = MGet(DuelState.Horn(Int_Actor), 0) > 0 && !WasStunnedAt(Int_Actor, Dbl_T);
-                    // En Accion cuenta como la accion de la fase; en Preparacion es libre (limitada por cargas) //
-                        if (Bool_Valid && E_Phase == DuelPhase.Action) Bool_Valid = ValidateActionWindow(Int_Actor, Int_PhaseId, Dbl_T, out _);
-                        else if (Bool_Valid && E_Phase != DuelPhase.Preparation) Bool_Valid = false;
+                    // Libre en Preparacion y en Accion: NO gasta la accion de la fase (la limitan las cargas) //
+                        if (Bool_Valid && E_Phase != DuelPhase.Preparation && E_Phase != DuelPhase.Action) Bool_Valid = false;
                     if (!Bool_Valid)
                     {
+                        Debug.LogWarning($"[Duel][Master] Bocina RECHAZADA de {DuelState.NickOf(Int_Actor)}: fase {E_Phase}, cargas {MGet(DuelState.Horn(Int_Actor), 0)}, fase enviada {Int_PhaseId} / accion {M_Int_ActionPhaseId}");
                         photonView.RPC(nameof(RPC_ActionRejected), PUNMI_Info.Sender, 0);
                         return;
                     }
-                    if (E_Phase == DuelPhase.Action) M_Dic_ActionUsedInPhase[Int_Actor] = Int_PhaseId;
+                    Debug.Log($"[Duel][Master] Bocina de {DuelState.NickOf(Int_Actor)} -> {DuelState.NickOf(Int_Target)} aturdido {DuelConfig.StunSeconds}s");
                     double Dbl_StunUntil = PhotonNetwork.Time + DuelConfig.StunSeconds;
                     MSet(new Hashtable
                     {

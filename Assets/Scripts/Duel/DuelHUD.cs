@@ -38,6 +38,11 @@ public class DuelHUD : MonoBehaviour
         private TMP_Text _toastLabel;
         private TMP_Text _hintLabel;
         private TMP_Text _weatherLabel;
+        private TMP_Text _scoreLabel;
+        private TMP_Text _bannerLabel;
+        private Image _bannerBack;
+        private WeatherFX _weatherFX;
+        public WeatherFX Weather => _weatherFX;
         private Image _overlay;
         private GameObject _reconnectPanel;
         private TMP_Text _reconnectLabel;
@@ -88,6 +93,7 @@ public class DuelHUD : MonoBehaviour
     #region    Refresco por frame
         private void Update()
         {
+            RefreshBanner();
             if (SceneManager.GetActiveScene().buildIndex != 1 || !PhotonNetwork.InRoom)
             {
                 if (_gameplayRoot.activeSelf) _gameplayRoot.SetActive(false);
@@ -134,12 +140,16 @@ public class DuelHUD : MonoBehaviour
             // Jugadores //
                 _myLabel.text = PlayerLine(me, true);
                 _enemyLabel.text = enemy != 0 ? PlayerLine(enemy, false) : "";
+            // Marcador de la sala (revanchas) //
+                _scoreLabel.text = enemy != 0
+                    ? Loc.Get("HudMarcador", "Marcador  {0} {1} - {2} {3}", DuelState.NickOf(me), DuelState.Get(DuelState.Score(me), 0), DuelState.Get(DuelState.Score(enemy), 0), DuelState.NickOf(enemy))
+                    : "";
 
             // Ayuda contextual //
                 _hintLabel.text = phase == DuelPhase.Preparation
-                    ? Loc.Get("HudAyudaPrep", "WASD/QE: moverte (S: esconderte)  ·  Click medio: bocina")
+                    ? Loc.Get("HudAyudaPrep", "WASD/QE: moverte (S: esconderte)  ·  F o click medio: bocina")
                     : phase == DuelPhase.Action
-                        ? Loc.Get("HudAyudaAccion", "UNA acción: Click izq: disparar  ·  Click der: recargar  ·  Click medio: bocina")
+                        ? Loc.Get("HudAyudaAccion", "UNA acción: Click izq: disparar  ·  Click der o R: recargar   |   Libre: F o click medio: bocina")
                         : "";
                 if (MasterManager.Instance != null && MasterManager.Instance.GameManager != null && MasterManager.Instance.GameManager.UsedActionThisPhase && phase == DuelPhase.Action)
                     _hintLabel.text = Loc.Get("HudAccionUsada", "Ya usaste tu acción en esta fase");
@@ -158,9 +168,22 @@ public class DuelHUD : MonoBehaviour
             string stun = DuelState.IsStunned(actor) ? "  <color=#9fd3ff>[" + Loc.Get("HudStun", "aturdido") + "]</color>" : "";
             bool inactive = PhotonNetwork.CurrentRoom != null && PhotonNetwork.CurrentRoom.Players.TryGetValue(actor, out Photon.Realtime.Player p) && p.IsInactive;
             string off = inactive ? "  <color=#ff8080>[" + Loc.Get("HudDesconectado", "desconectado") + "]</color>" : "";
-            return $"<b>{who}: {DuelState.NickOf(actor)}</b>{stun}{off}\n<color=#ff6b6b>{hearts}</color>   " +
+            string nickColor = ColorUtility.ToHtmlStringRGB(CharacterColorService.ColorOf(actor));
+            return $"<b>{who}: <color=#{nickColor}>{DuelState.NickOf(actor)}</color></b>{stun}{off}\n<color=#ff6b6b>{hearts}</color>   " +
                    Loc.Get("HudBalas", "Balas {0}/{1}", ammo, DuelConfig.MaxAmmo) + "   " +
                    Loc.Get("HudBocinas", "Bocina x{0}", horn);
+        }
+
+        // Banner de evento de Live-Ops: visible en menus y en partida //
+        private void RefreshBanner()
+        {
+            bool show = LiveOpsManager.EventEnabled && !string.IsNullOrEmpty(LiveOpsManager.EventText);
+            if (_bannerBack.gameObject.activeSelf != show) _bannerBack.gameObject.SetActive(show);
+            if (!show) return;
+            _bannerLabel.text = LiveOpsManager.EventText;
+            Color c = LiveOpsManager.EventColor;
+            _bannerBack.color = new Color(c.r * 0.35f, c.g * 0.35f, c.b * 0.35f, 0.85f);
+            _bannerLabel.color = Color.Lerp(c, Color.white, 0.25f + 0.25f * Mathf.Sin(Time.unscaledTime * 3f));
         }
 
         private void SetPhase(string text, string timer, Color color)
@@ -217,6 +240,12 @@ public class DuelHUD : MonoBehaviour
             _gameplayRoot.transform.SetParent(canvasGO.transform, false);
             Stretch((RectTransform)_gameplayRoot.transform);
 
+            // Lluvia / nieve (lo maneja Climate segun la API del clima) - va primero para quedar detras //
+                GameObject fxGO = new GameObject("WeatherFX", typeof(RectTransform));
+                fxGO.transform.SetParent(_gameplayRoot.transform, false);
+                Stretch((RectTransform)fxGO.transform);
+                _weatherFX = fxGO.AddComponent<WeatherFX>();
+
             _phaseLabel   = CreateLabel(_gameplayRoot.transform, "Phase", 46, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1200f, 60f));
             _timerLabel   = CreateLabel(_gameplayRoot.transform, "Timer", 72, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -95f), new Vector2(600f, 90f));
             _myLabel      = CreateLabel(_gameplayRoot.transform, "Me", 30, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(40f, -30f), new Vector2(700f, 110f), new Vector2(0f, 1f));
@@ -224,7 +253,19 @@ public class DuelHUD : MonoBehaviour
             _toastLabel   = CreateLabel(_gameplayRoot.transform, "Toast", 54, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 160f), new Vector2(1400f, 80f));
             _hintLabel    = CreateLabel(_gameplayRoot.transform, "Hint", 26, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(1600f, 40f), new Vector2(0.5f, 0f));
             _weatherLabel = CreateLabel(_gameplayRoot.transform, "Weather", 24, TextAlignmentOptions.BottomRight, new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(600f, 40f), new Vector2(1f, 0f));
+            _scoreLabel   = CreateLabel(_gameplayRoot.transform, "Score", 28, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(1200f, 40f));
             _toastLabel.fontStyle = FontStyles.Bold;
+
+            // Banner de evento (Live-Ops) //
+                _bannerBack = CreateImage(canvasGO.transform, "EventBanner");
+                RectTransform bRect = _bannerBack.rectTransform;
+                bRect.anchorMin = new Vector2(0.5f, 0f); bRect.anchorMax = new Vector2(0.5f, 0f);
+                bRect.pivot = new Vector2(0.5f, 0f);
+                bRect.anchoredPosition = new Vector2(0f, 90f);
+                bRect.sizeDelta = new Vector2(1100f, 56f);
+                _bannerLabel = CreateLabel(_bannerBack.transform, "Text", 32, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1080f, 56f), new Vector2(0.5f, 0.5f));
+                _bannerLabel.fontStyle = FontStyles.Bold;
+                _bannerBack.gameObject.SetActive(false);
             _toastLabel.gameObject.SetActive(false);
 
             // Panel de reconexion (por encima de todo) //
