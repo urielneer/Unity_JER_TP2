@@ -109,6 +109,15 @@ public class MasterManager : BaseManager<MasterManager>
                 OnFixedUpdate(Time.fixedDeltaTime);
             }
         #endregion Unity Methods
+        #region    Scene Subscription Methods
+            #pragma warning disable CS1998
+            private async void OnSceneLoaded(Scene Scn_Scene, LoadSceneMode LSM_Mode)
+            #pragma warning restore CS1998
+            {
+                // Start //
+                    OnStartUp();
+            }
+        #endregion Scene Subscription Methods
         #region    Override Methods
             #pragma warning disable CS1998
             public async override void OnStartUp()
@@ -121,20 +130,19 @@ public class MasterManager : BaseManager<MasterManager>
                     base.OnStartUp();
                 // Start Up Sub-Managers //
                     // Start //
-                        if (I_Ctm_LOMgr_LiveOpsManager != null) I_Ctm_LOMgr_LiveOpsManager.OnStartUp(); // Import Live Ops Values? //
-                        if (I_Ctm_AMgr_AudioManager    != null) I_Ctm_AMgr_AudioManager.OnStartUp();   // Setup Audio //
-                        if (I_Ctm_NMgr_NetworkManager  != null) I_Ctm_NMgr_NetworkManager.OnStartUp(); // Set Nework status On (If It's Off) //
-                        if (I_Ctm_IMgr_InputManager    != null) I_Ctm_IMgr_InputManager.OnStartUp();   // Set Key Actions //
-                        if (I_Ctm_MnMgr_MenuManager    != null) I_Ctm_MnMgr_MenuManager.OnStartUp();   // Set Menu Up //
-//-//                        if (I_Ctm_MpMgr_MapManager    != null) I_Ctm_MpMgr_MapManager.OnStartUp();    // Create/Load Map //
+                        I_Ctm_LOMgr_LiveOpsManager.OnStartUp();         // 01) Import Live Ops Values?            //
+                        I_Ctm_AMgr_AudioManager.OnStartUp();            // 02) Setup Audio                        //
+                        I_Ctm_NMgr_NetworkManager.OnStartUp();          // 03) Set Nework status On (If It's Off) //
+                        I_Ctm_IMgr_InputManager.OnStartUp();            // 04) Set Key Actions                    //
+                        I_Ctm_MnMgr_MenuManager.OnStartUp();            // 05) Set Menu Up                        //
+                        I_Ctm_MpMgr_MapManager.OnStartUp();             // 06) Wait For All Players To Join Map   //
                     // Await - Resume Startup //
-//-//                         R_Bool_StartupCompleted = await R_Bool_StartupAwait.Task;
+                         R_Bool_StartupCompleted = await R_Bool_StartupAwait.Task;
                     // Resume //
-//-//                        if (I_Ctm_GMgr_GameManager    != null) I_Ctm_GMgr_GameManager.OnStartUp();    // Assign Spawnpoints //
-                        if (I_Ctm_CMgr_CharManager    != null) I_Ctm_CMgr_CharManager.OnStartUp();    // Spawn Players //
-                        // Game Manager Communication // 
-                            MasterManager.Instance.GameManager.GameStart();
-//-//                        if (I_Ctm_BMgr_BulletManager  != null) I_Ctm_BMgr_BulletManager.OnStartUp();  // Setup Bullet Manager //
+                        I_Ctm_GMgr_GameManager.OnStartUp();             // 07) Assign Spawnpoints                 //
+                        I_Ctm_CMgr_CharManager.OnStartUp();             // 08) Spawn Players                      //
+                        MasterManager.Instance.GameManager.GameStart(); // 09) Game Manager Communication         // 
+                        I_Ctm_BMgr_BulletManager.OnStartUp();           // 10) Setup Bullet Manager               //
                 // Flag //
                     R_Bool_StartupCompleted = true;
             }
@@ -145,10 +153,10 @@ public class MasterManager : BaseManager<MasterManager>
                 // Resume Base //
                     base.OnUpdate(Flt_DT);
                 // Start Up Sub-Managers //
-                    if (I_Ctm_MnMgr_MenuManager   != null) I_Ctm_MnMgr_MenuManager.OnUpdate(Flt_DT);  // 1) Manage in-game GUI //
-                    if (I_Ctm_CMgr_CharManager    != null) I_Ctm_CMgr_CharManager.OnUpdate(Flt_DT);   // 2) Player Controls //
-                    if (I_Ctm_BMgr_BulletManager  != null) I_Ctm_BMgr_BulletManager.OnUpdate(Flt_DT); // 3) Bullet "Flight" //
-                    if (I_Ctm_AMgr_AudioManager   != null) I_Ctm_AMgr_AudioManager.OnUpdate(Flt_DT);  // 4) Voice-Chat //
+                    I_Ctm_MnMgr_MenuManager.OnUpdate(Flt_DT);  // 01) Manage in-game GUI //
+                    I_Ctm_CMgr_CharManager.OnUpdate(Flt_DT);   // 02) Player Controls    //
+                    I_Ctm_BMgr_BulletManager.OnUpdate(Flt_DT); // 03) Bullet "Chooser"   //
+                    I_Ctm_AMgr_AudioManager.OnUpdate(Flt_DT);  // 04) Voice-Chat         //
             }
             public override void OnFixedUpdate(float Flt_FixedDT)
             {
@@ -157,21 +165,12 @@ public class MasterManager : BaseManager<MasterManager>
                 // Resume Base //
                     base.OnFixedUpdate(Flt_FixedDT);
                 // Start Up Sub-Managers //
-                    if (I_Ctm_MnMgr_MenuManager   != null) I_Ctm_MnMgr_MenuManager.OnFixedUpdate(Flt_FixedDT);  // 1) Manage Menus //
-//-//                    if (I_Ctm_CMgr_CharManager    != null) I_Ctm_CMgr_CharManager.OnFixedUpdate(Flt_FixedDT);   // 3) Player Controls //
-                    if (I_Ctm_GMgr_GameManager    != null) I_Ctm_GMgr_GameManager.OnFixedUpdate(Flt_FixedDT);   // 4) Assign Spawnpoints & Respawn //
-//-//                    if (I_Ctm_BMgr_BulletManager  != null) I_Ctm_BMgr_BulletManager.OnFixedUpdate(Flt_FixedDT); // 5) Bullet "Flight" //
+                    I_Ctm_MnMgr_MenuManager.OnFixedUpdate(Flt_FixedDT);  // 01) Manage Menus                 //
+                    I_Ctm_CMgr_CharManager.OnFixedUpdate(Flt_FixedDT);   // 03) Player Controls              //
+                    I_Ctm_GMgr_GameManager.OnFixedUpdate(Flt_FixedDT);   // 04) Assign Spawnpoints & Respawn //
+                    I_Ctm_BMgr_BulletManager.OnFixedUpdate(Flt_FixedDT); // 05) Bullet "Chooser"             //
             }
         #endregion Override Methods
-        #region    Scene Subscription Methods
-            #pragma warning disable CS1998
-            private async void OnSceneLoaded(Scene Scn_Scene, LoadSceneMode LSM_Mode)
-            #pragma warning restore CS1998
-            {
-                // Start //
-                    OnStartUp();
-            }
-        #endregion Scene Subscription Methods
         #region    Custom Methods
             public void StartUpProceed()
             {

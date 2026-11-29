@@ -215,8 +215,6 @@ public class NetworkManager : BaseManager<NetworkManager>
                     {
                         return;
                     }
-                // Map Manager Communication - Reset Bounds //
-                    MasterManager.Instance.MapManager.SetBounds(Ctm_MTCR_Reference.MapWidth, Ctm_MTCR_Reference.MapHeight);
                 // Create Room //
                     PhotonNetwork.CreateRoom(Ctm_MTCR_Reference.RoomName, PUNRO_Settings); 
                     Ctm_MTWR_Reference.SetUpRoom();
