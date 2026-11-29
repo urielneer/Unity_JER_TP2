@@ -271,6 +271,10 @@ PrefabInstance:
       propertyPath: _mapLengthY
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 7949498788757854981, guid: 5e9dff95926649747b9531d18df0a111, type: 3}
+      propertyPath: _powerUpContainer
+      value: 
+      objectReference: {fileID: 6664365760348520661}
     - target: {fileID: 8676704875766064866, guid: 5e9dff95926649747b9531d18df0a111, type: 3}
       propertyPath: m_Name
       value: Map Manager
@@ -3183,3 +3187,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74af7e2a5608e3a47bf41e78fbf74a1a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyCharacter
+--- !u!224 &6664365760348520661 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 514308209644847806, guid: 17accd5d5f098a74d86a721d10024cc9, type: 3}
+  m_PrefabInstance: {fileID: 6584163488617939563}
+  m_PrefabAsset: {fileID: 0}
