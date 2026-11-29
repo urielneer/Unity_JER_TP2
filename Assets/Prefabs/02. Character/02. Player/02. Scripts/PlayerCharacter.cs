@@ -66,10 +66,8 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     private bool R_Bool_IsFullReloading;
 
                     private bool R_Bool_IsShootOutTime;
-            [Space(10)]
             [Header(" State Settings")]
                 // Runtime //
-                    private bool R_Bool_WasDamaged;
                     public bool IsStunned => O_Bool_IsStunned;
                     private bool R_Bool_WasKilled;
                 // Output //
@@ -154,7 +152,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     R_Bool_IsShootOutTime = true;
 //                    R_Bool_IsShootOutTime = false;
             
-                    R_Bool_WasDamaged = false;
+                    O_Bool_IsDamaged = false;
                     O_Bool_IsStunned = false;
                     R_Bool_WasKilled = false;
                 // Children StartUp //
@@ -227,13 +225,11 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                 {
                     O_Bool_CanShoot = true;
                 }
-                public void ResetDamageFlag()
+                public void ResetAllFlags()
                 {
-                    O_Bool_IsDamaged = false;
-                }
-                public void ResetHealFlag()
-                {
-                    O_Bool_IsHealing = false;
+                    ResetAnimBooleans(null, -1); // -1: None / 0: IsHidden? / 1: IsDamaged? / 2: IsShooting? / 3: IsReloading? / 4: IsWindhorning? / 5: IsStunned? / 6: Healing PU / 7: FullReload PU //
+                    ForciblyResetLocation();
+                    Debug.Log("C");
                 }
             #endregion Bool-Resseters
             #region    Network Methods
@@ -336,8 +332,6 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     #region    End
                         public void NotifyDamageEnd(Hashtable Hsh_Input)
                         {
-                            // Hurt //
-                               ((PlayerCharacter) (MasterManager.Instance.CharacterManager.OwnPlayer)).HealthBar.Reduce();
                             // Clear Values //
                                 R_Vec2_StashedLocation = new Vector2();
                                 R_Bool_WasMovementCTEnabled = false;
@@ -348,10 +342,23 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                                 ForciblyResetLocation();
                             // Overwrite Values //
                                 R_Bool_IsHiding = (bool) Hsh_Input[IsHiding_KEY];
-                                R_Bool_WasDamaged = (bool)Hsh_Input[IsDamaged_KEY];
                                 R_Bool_IsShooting = (bool)Hsh_Input[IsShooting_KEY];
+                            // Hurt //
+                               ((PlayerCharacter) (MasterManager.Instance.CharacterManager.OwnPlayer)).HealthBar.Reduce();
                             // Animator //
                                 UpdateAnimator();
+                            Debug.Log
+                            (
+                                "B: \n"+
+                                !R_Bool_IsShootOutTime   + " || // Stop If Outside Of Shootout Time // \n"+
+                                R_Bool_IsHiding          + " || // Stop If Hiding                   // \n"+
+                                R_Bool_WasKilled         + " || // Stop If Dead                     // \n"+
+                                O_Bool_IsDamaged        + " || // Stop If Damaged                  // \n"+
+                                O_Bool_IsStunned         + " || // Stop If Afected By A Windhorn    // \n"+
+                                R_Bool_IsReloading       + " || // Stop If Reloading                // \n"+
+                                !O_Bool_CanShoot         + " || // Stop If Not Allowed To Shoot     // \n"+
+                                (I_Int_BulletCount < 1)  + "    // Stop If Cillinder Is Empty       // \n"
+                            );
                         }
                         public void NotifyShootingEnd()
                         {
@@ -421,7 +428,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                             (
 //                                    R_Bool_IsShootOutTime || // Stop If Shootout Time //
                                 R_Bool_WasKilled      || // Stop If Dead //
-                                R_Bool_WasDamaged     || // Stop If Damaged //
+                                O_Bool_IsDamaged     || // Stop If Damaged //
                                 O_Bool_IsStunned      || // Stop If Afected By A Windhorn //
                                 R_Bool_IsReloading    || // Stop If Reloading //
                                 R_Bool_IsShooting        // Stop If Shooting //
@@ -473,10 +480,11 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                         #region    Should Proceed [?]
                             Debug.Log
                             (
+                                "A: \n"+
                                 !R_Bool_IsShootOutTime   + " || // Stop If Outside Of Shootout Time // \n"+
                                 R_Bool_IsHiding          + " || // Stop If Hiding                   // \n"+
                                 R_Bool_WasKilled         + " || // Stop If Dead                     // \n"+
-                                R_Bool_WasDamaged        + " || // Stop If Damaged                  // \n"+
+                                O_Bool_IsDamaged        + " || // Stop If Damaged                  // \n"+
                                 O_Bool_IsStunned         + " || // Stop If Afected By A Windhorn    // \n"+
                                 R_Bool_IsReloading       + " || // Stop If Reloading                // \n"+
                                 !O_Bool_CanShoot         + " || // Stop If Not Allowed To Shoot     // \n"+
@@ -487,7 +495,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                                 !R_Bool_IsShootOutTime || // Stop If Outside Of Shootout Time //
                                 R_Bool_IsHiding        || // Stop If Hiding //
                                 R_Bool_WasKilled       || // Stop If Dead //
-                                R_Bool_WasDamaged      || // Stop If Damaged //
+                                O_Bool_IsDamaged      || // Stop If Damaged //
                                 O_Bool_IsStunned       || // Stop If Afected By A Windhorn //
                                 R_Bool_IsReloading     || // Stop If Reloading //
                                 !O_Bool_CanShoot       || // Stop If Not Allowed To Shoot //
@@ -517,7 +525,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                             (
                                 !R_Bool_IsShootOutTime || // Stop If Outside Of Shootout Time //
                                 R_Bool_WasKilled       || // Stop If Dead //
-                                R_Bool_WasDamaged      || // Stop If Damaged //
+                                O_Bool_IsDamaged      || // Stop If Damaged //
                                 O_Bool_IsStunned       || // Stop If Afected By A Windhorn //
                                 R_Bool_IsShooting      || // Stop If Shooting //
                                 I_Int_BulletCount > 5     // Stop If Cillinder Is Full //
@@ -542,7 +550,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                                 I_GBW_Windhorn.Current != I_GBW_Windhorn.Max || // Stop I Windhornbar is empty //
                                 R_Bool_IsHiding                              || // Stop If Hiding //
                                 R_Bool_WasKilled                             || // Stop If Dead //
-                                R_Bool_WasDamaged                            || // Stop If Damaged //
+                                O_Bool_IsDamaged                            || // Stop If Damaged //
                                 O_Bool_IsStunned                             || // Stop If Afected By A Windhorn //
                                 R_Bool_IsReloading                              // Stop If Reloading //
                             )

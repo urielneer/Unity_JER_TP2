@@ -52,7 +52,6 @@ public class GUIBar_Health : GUIBar
                 public override void Reduce()
                 {
                     base.Reduce();
-                    Debug.Log((R_Flt_Current - MasterManager.Instance.LiveOpsManager.Damage)+" = "+ R_Flt_Current+" - "+MasterManager.Instance.LiveOpsManager.Damage);
                     R_Flt_Current -= MasterManager.Instance.LiveOpsManager.Damage;
                     if (R_Flt_Current > 0)
                         ResetAnimBooleans(0); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
@@ -67,18 +66,20 @@ public class GUIBar_Health : GUIBar
             #region    Animation
                 public override void AnimOver()
                 {
+                    // Player //
+                        // Reset //
+                            if (Bool_IsDead || Bool_IsHealing)
+                                ((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).ResetAllFlags();
+                        // Force Update //
+                            if (Bool_IsDamaged || Bool_IsDead || Bool_IsHealing)
+                                ((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).UpdateAnimator();
+                    // Game Over //
+                        if (R_Flt_Current == 0) 
+                            { }
                     // GUI //
                         base.AnimOver();
                         ResetAnimBooleans(-1); // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
                         UpdateAnimator();
-                    // Player //
-                        // Reset //
-                            if (((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).IsDamaged)
-                                ((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).ResetDamageFlag();
-                            if (((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).IsHealing)
-                                ((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).ResetHealFlag();
-                        // Force Update //
-                            ((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).UpdateAnimator();
                 }
                 public override void ResetAnimBooleans(int Int_Input) // -1: None / 0: IsDamaged / 1: IsDead / 2: IsHealing / 3: ??? //
                 {
