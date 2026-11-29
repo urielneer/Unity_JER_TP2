@@ -59,7 +59,7 @@ public class MapManager : BaseManager<MapManager>
                         case 1: // Level //
                             I_Trfm_PowerUpContainer.GetComponent<PowerUpContainer>().OnStartUp();
                             
-/*
+
                             // Async Variables //
                                 R_Bool_StartupCompleted = new TaskCompletionSource<bool>();
                                 R_Bool_AllPlayersFinished = new TaskCompletionSource<bool>();
@@ -74,7 +74,7 @@ public class MapManager : BaseManager<MapManager>
                                         // Remove Self From Countdown //
                                             ReduceCountdown();                                            
                                     // MenuManager - Switch Screen //
-                                    MasterManager.Instance.MenuManager.OpenMenu("HUD"); 
+                                        MasterManager.Instance.MenuManager.OpenMenu("HUD"); 
                                         // Async Await - Wait For "All Loads" //
                                             // Wait //
                                                 bool Bool_Success = await R_Bool_AllPlayersFinished.Task;
@@ -87,6 +87,7 @@ public class MapManager : BaseManager<MapManager>
                                 }
                                 else
                                 { 
+                                    LoadMap();
                                     // Clients //
                                         // Async Await - Wait For "Load" //
                                             // Wait //
@@ -97,13 +98,14 @@ public class MapManager : BaseManager<MapManager>
                                             // Wait //
                                                 bool Bool_Success2 = await R_Bool_MasterStartupCompleted.Task;
                                             // Inform Completion //
-                                                // ReduceClientLoadCounter();
+                                                ReduceClientLoadCounter();
                                         // Proceed //
+                                            MasterManager.Instance.MenuManager.OpenMenu("HUD"); 
                                                 MasterManager.Instance.StartUpProceed();
 
                                     Debug.Log("[Map Manager] Status: Client Loaded Map");
                                 }
-*/
+
                         break;
                     }
             }

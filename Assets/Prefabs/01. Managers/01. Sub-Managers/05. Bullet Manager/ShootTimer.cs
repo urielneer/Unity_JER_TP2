@@ -62,30 +62,59 @@ public class ShootTimer : MonoBehaviour
             public async void OnFixedUpdate(float Flt_FixedDT)
             #pragma warning restore CS1998
             {
-                // Timer //
-                    Flt_Timer += Flt_FixedDT;
-                // Switch //
-                    if (Flt_Timer >= 1)
-                    {   
-                        Flt_Timer -= 1;
-                        Flt_TrueTimer--;
-                    }
-                    if (Flt_TrueTimer <= 0)
-                    {
-                        // Switch // 
-                            Bool_ShootoutTime = !Bool_ShootoutTime;
-                            MasterManager.Instance.BulletManager.ShootOutUpdate(Bool_ShootoutTime);
-                            I_Image_Background.sprite = I_SpriteA1_Backgrounds[(!Bool_ShootoutTime) ? 0 : 1];
-                        // Counter //     
-                            Flt_TrueTimer = (!Bool_ShootoutTime) ?
-                                                MasterManager.Instance.BulletManager.RelocationWait :
-                                                MasterManager.Instance.BulletManager.ShootoutWait;
-                            Flt_Timer = 0;
-                    }
-                I_BML_Timer.Overwrite(Flt_TrueTimer.ToString("000"));
+                if (PhotonNetwork.IsMasterClient)
+                { 
+                    // Timer //
+                        Flt_Timer += Flt_FixedDT;
+                    // Switch //
+                        if (Flt_Timer >= 1)
+                        {   
+                            Flt_Timer -= 1;
+                            Flt_TrueTimer--;
+                        }
+                        if (Flt_TrueTimer <= 0)
+                        {
+                            // Switch // 
+                                Bool_ShootoutTime = !Bool_ShootoutTime;
+                                MasterManager.Instance.BulletManager.ShootOutUpdate(Bool_ShootoutTime);
+                                I_Image_Background.sprite = I_SpriteA1_Backgrounds[(!Bool_ShootoutTime) ? 0 : 1];
+                            // Counter //     
+                                Flt_TrueTimer = (!Bool_ShootoutTime) ?
+                                                    MasterManager.Instance.BulletManager.RelocationWait :
+                                                    MasterManager.Instance.BulletManager.ShootoutWait;
+                                Flt_Timer = 0;
+                                GetComponent<PhotonView>().RPC(nameof(RPC_SynchronizeSwitch), RpcTarget.Others, Bool_ShootoutTime);
+                        }
+                    GetComponent<PhotonView>().RPC(nameof(RPC_SynchronizeTimer), RpcTarget.Others, Flt_TrueTimer);
+                    I_BML_Timer.Overwrite(Flt_TrueTimer.ToString("000"));
+                }
             }
         #endregion Override Methods
-        #region    Custom Methods
-        #endregion Custom Methods
+        #region    PUN 
+            [PunRPC]
+            public void RPC_SynchronizeTimer(float Flt_Input)
+            {
+                if (!PhotonNetwork.IsMasterClient)
+                { 
+                    Flt_TrueTimer = Flt_Input;
+                    I_BML_Timer.Overwrite(Flt_TrueTimer.ToString("000"));
+                }
+            }    
+            [PunRPC]
+            public void RPC_SynchronizeSwitch(bool Bool_Input)
+            {
+                if (!PhotonNetwork.IsMasterClient)
+                { 
+                    Bool_ShootoutTime = Bool_Input;
+                    MasterManager.Instance.BulletManager.ShootOutUpdate(Bool_ShootoutTime);
+                    I_Image_Background.sprite = I_SpriteA1_Backgrounds[(!Bool_ShootoutTime) ? 0 : 1];
+                    
+                    Flt_TrueTimer = (!Bool_ShootoutTime) ?
+                                        MasterManager.Instance.BulletManager.RelocationWait :
+                                        MasterManager.Instance.BulletManager.ShootoutWait;
+                    Flt_Timer = 0;
+                }
+            }    
+        #endregion PUN 
     #endregion Methods
 }

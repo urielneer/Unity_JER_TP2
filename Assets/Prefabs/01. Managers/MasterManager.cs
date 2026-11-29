@@ -137,9 +137,7 @@ public class MasterManager : BaseManager<MasterManager>
                         I_Ctm_MnMgr_MenuManager.OnStartUp();            // 05) Set Menu Up                        //
                         I_Ctm_MpMgr_MapManager.OnStartUp();             // 06) Wait For All Players To Join Map   //
                     // Await - Resume Startup //
-                    /*
                          R_Bool_StartupCompleted = await R_Bool_StartupAwait.Task;
-                    */
                     // Resume //
                         I_Ctm_GMgr_GameManager.OnStartUp();             // 07) Assign Spawnpoints                 //
                         I_Ctm_CMgr_CharManager.OnStartUp();             // 08) Spawn Players                      //
