@@ -17,10 +17,10 @@ public class MapManager : BaseManager<MapManager>
 {
     #region    Variables
         [Header(" LiveOps")]
-            float IO_Flt_PowerUpSpeedLimits;
-            public float PowerUpSpeedLimits => IO_Flt_PowerUpSpeedLimits;
-            float IO_Flt_PowerUpLifeLimits;
-            public float PowerUpLifeLimits => IO_Flt_PowerUpLifeLimits;
+            float[] IO_Flt_PowerUpSpeedLimits;
+            public float[] PowerUpSpeedLimits => IO_Flt_PowerUpSpeedLimits;
+            float[] IO_Flt_PowerUpLifeLimits;
+            public float[] PowerUpLifeLimits => IO_Flt_PowerUpLifeLimits;
         [Space(10)]
         [Header(" Misc")]
             #region    Tiles
@@ -40,13 +40,13 @@ public class MapManager : BaseManager<MapManager>
             {
                 // Singleton Operations //
                     base.Awake();
-                // Variables //
-                    I_Trfm_PowerUpContainer = _powerUpContainer;
             }
         #endregion Unity Methods
         #region    Override Methods
             public async override void OnStartUp()
             { 
+                // Variables //
+                    I_Trfm_PowerUpContainer = _powerUpContainer;
                 // Resume Base //
                     base.OnStartUp();
                 // Scene dependant Behaviour //
@@ -57,6 +57,9 @@ public class MapManager : BaseManager<MapManager>
                                 MasterManager.Instance.MenuManager.OpenMenu("LoadingMenu");
                         break;
                         case 1: // Level //
+                            I_Trfm_PowerUpContainer.GetComponent<PowerUpContainer>().OnStartUp();
+                            
+/*
                             // Async Variables //
                                 R_Bool_StartupCompleted = new TaskCompletionSource<bool>();
                                 R_Bool_AllPlayersFinished = new TaskCompletionSource<bool>();
@@ -100,16 +103,31 @@ public class MapManager : BaseManager<MapManager>
 
                                     Debug.Log("[Map Manager] Status: Client Loaded Map");
                                 }
+*/
+                        break;
+                    }
+            }
+            public override void OnFixedUpdate(float Flt_FixedDT)
+            {
+                // Resume Base //
+                    base.OnFixedUpdate(Flt_FixedDT);
+                // Scene dependant Behaviour //
+                    switch (SceneManager.GetActiveScene().buildIndex) 
+                    {
+                        case 0:
+                        break;
+                        case 1: // Level //
+                            I_Trfm_PowerUpContainer.GetComponent<PowerUpContainer>().OnFixedUpdate(Flt_FixedDT);
                         break;
                     }
             }
         #endregion Override Methods
         #region    Custom Methods
             #region    Regular Methods
-                public void LiveOpsRequest(float Flt_PowerUpSpeedLimits, float Flt_PowerUpLifeLimits)
+                public void LiveOpsRequest(float[] FltA1_PowerUpSpeedLimits, float[] FltA1_PowerUpLifeLimits)
                 {
-                    IO_Flt_PowerUpSpeedLimits = Flt_PowerUpSpeedLimits;
-                    IO_Flt_PowerUpLifeLimits = Flt_PowerUpLifeLimits;
+                    IO_Flt_PowerUpSpeedLimits = FltA1_PowerUpSpeedLimits;
+                    IO_Flt_PowerUpLifeLimits = FltA1_PowerUpLifeLimits;
                 }
                 public void LoadMap()
                 {

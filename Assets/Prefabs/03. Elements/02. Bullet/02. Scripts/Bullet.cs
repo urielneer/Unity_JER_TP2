@@ -1,5 +1,6 @@
 using Unity.VisualScripting;
 using UnityEngine;
+using Photon.Pun;
 
 public class Bullet : MonoBehaviour
 {
@@ -98,7 +99,7 @@ public class Bullet : MonoBehaviour
                         if (R_GObj_Target.TryGetComponent<PowerUp>(out PowerUp Pup_Target))
                         {
                             R_PChar_Caster.OnPowerUpHit(Pup_Target.PowerUpID);
-Debug.Log("PowerUpShot");
+                            PhotonNetwork.Destroy(Pup_Target.photonView);
                         }
                         else
                         if (R_GObj_Target.transform.parent.gameObject.TryGetComponent<EnemyCharacter>(out EnemyCharacter EChar_Target))

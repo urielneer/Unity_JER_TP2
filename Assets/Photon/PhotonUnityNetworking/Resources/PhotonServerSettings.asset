@@ -81,6 +81,7 @@ MonoBehaviour:
   - RPC_NotifyHealEnd
   - RPC_NotifyHealStart
   - RPC_NotifyFullReloadStart
+  - RPC_ForceMirrorSpawnToClients
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 0

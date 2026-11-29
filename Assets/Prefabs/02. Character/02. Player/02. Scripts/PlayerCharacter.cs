@@ -411,15 +411,6 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                 public void OnStartedMoving(Vector2 Vec2_Input)
                 {
                     // Valdidation //
-                            Debug.Log
-                            (
-                                "A: \n"+
-                                R_Bool_WasKilled         + " || // Stop If Dead                     // \n"+
-                                O_Bool_IsDamaged         + " || // Stop If Damaged                  // \n"+
-                                O_Bool_IsStunned         + " || // Stop If Afected By A Windhorn    // \n"+
-                                R_Bool_IsReloading       + " || // Stop If Reloading                // \n"+
-                                R_Bool_IsShooting        + "    // Stop If Shooting                //"
-                            );
                         #region    Should Proceed [?]
                             if 
                             (

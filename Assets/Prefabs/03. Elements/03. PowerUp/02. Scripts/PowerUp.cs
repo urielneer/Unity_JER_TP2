@@ -1,5 +1,6 @@
 using Photon.Pun;
 using UnityEngine;
+using System.Collections;
 
 public class PowerUp : MonoBehaviourPunCallbacks
 {
@@ -15,14 +16,15 @@ public class PowerUp : MonoBehaviourPunCallbacks
                     public int PowerUpID => IO_Int_PowerUpID;
                     [SerializeField] private int _direction;
                     private int IO_Int_Direction = 0;
-                    public int Direction => IO_Int_Direction;
+                    public int Direction => IO_Int_Direction; 
+                    private int IO_Int_TrueDir = 0;
+                    float I_Flt_TargetPosition;
         #endregion Controls 
     #endregion Variables
     #region    Methods
-        #region    Unity Methods
+    #region    Unity Methods
             protected void Start()
             {
-                OnStartUp();
             }
         #endregion Unity Methods
         #region    Override Methods
@@ -41,10 +43,47 @@ public class PowerUp : MonoBehaviourPunCallbacks
             #pragma warning restore CS1998
             {
                 #region    Movement
+                    if (
+                          ((IO_Int_Direction == 0) && (I_Flt_TargetPosition < transform.position.x)) ||
+                          ((IO_Int_Direction == 1) && (I_Flt_TargetPosition > transform.position.x))
+                       )
+                        PhotonNetwork.Destroy(gameObject);
                 #endregion Movement
             }
         #endregion Override Methods
         #region    Spawn Methods
+            public void Spawn(object[] Obj_Data)
+            {  
+                IO_Int_Direction     = (int)Obj_Data[1];
+                IO_Int_TrueDir       = (IO_Int_Direction == 0)?
+                                            -1:
+                                            +1;
+                float Flt_Speed      = (float)Obj_Data[2];
+                int Int_Type         = (int)Obj_Data[3];
+                this.GetComponent<Rigidbody2D>().linearVelocity = new Vector2(IO_Int_TrueDir * Flt_Speed, 0);
+
+                I_Flt_TargetPosition = (IO_Int_Direction == 0)?
+                                            transform.parent.GetComponent<PowerUpContainer>().SpawnPointLocation[0] :
+                                            transform.parent.GetComponent<PowerUpContainer>().SpawnPointLocation[1];
+
+                OnStartUp();
+            }
+            public void SetLifetime(float Flt_Seconds)
+            {
+                if (!photonView.IsMine) return;
+
+                StopAllCoroutines();
+                StartCoroutine(DestroyAfterDelay(Flt_Seconds));
+            }
+            private IEnumerator DestroyAfterDelay(float Flt_Delay)
+            {
+                yield return new WaitForSeconds(Flt_Delay);
+
+                if (this != null && gameObject != null && photonView.IsMine)
+                {
+                    PhotonNetwork.Destroy(gameObject);
+                }
+            }
             public void SetAppearance(int Int_Index, int Int_Dir)
             {
                 IO_Int_PowerUpID = Int_Index;
