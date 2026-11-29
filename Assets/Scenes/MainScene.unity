@@ -1526,7 +1526,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5476749660501104326, guid: 917223d98f354a0419d6f0ca1a92cbe7, type: 3}
       propertyPath: _waitTime
-      value: 5
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 5476749660501104326, guid: 917223d98f354a0419d6f0ca1a92cbe7, type: 3}
       propertyPath: _maxPowerUps
