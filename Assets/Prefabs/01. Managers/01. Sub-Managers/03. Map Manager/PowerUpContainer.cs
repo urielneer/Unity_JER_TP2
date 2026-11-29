@@ -92,7 +92,7 @@ public class PowerUpContainer : MonoBehaviourPunCallbacks
                                 };
                                 GObj_New.transform.SetParent(this.transform);
                                 GObj_New.GetComponent<PowerUp>().Spawn(Obj_Data);
-                                GetComponent<PhotonView>().RPC(nameof(RPC_ForceMirrorSpawnToClients), RpcTarget.Others, Obj_Data); 
+                                GetComponent<PhotonView>().RPC(nameof(RPC_ForceMirrorSpawnToClients), RpcTarget.Others, (object)Obj_Data); 
                             // Counter //     
                                 Flt_Timer -= Flt_WaitTime;
                         }
@@ -106,8 +106,8 @@ public class PowerUpContainer : MonoBehaviourPunCallbacks
                 {
                     if (!PhotonNetwork.IsMasterClient)
                     {          
-                        PhotonView.Find((int)Obj_Mirror[6]).GetComponent<PowerUp>().transform.SetParent(this.transform);
-                        PhotonView.Find((int)Obj_Mirror[6]).GetComponent<PowerUp>().Spawn(Obj_Mirror);
+                        PhotonView.Find((int)Obj_Mirror[5]).GetComponent<PowerUp>().transform.SetParent(this.transform);
+                        PhotonView.Find((int)Obj_Mirror[5]).GetComponent<PowerUp>().Spawn(Obj_Mirror);
                     }
                 }     
             #endregion PUN  

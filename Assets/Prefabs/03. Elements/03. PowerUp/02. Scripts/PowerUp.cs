@@ -42,6 +42,7 @@ public class PowerUp : MonoBehaviourPunCallbacks
             public async void OnUpdate(float Flt_DT)
             #pragma warning restore CS1998
             {
+                if (!photonView.IsMine) return;
                 #region    Movement
                     if (
                           !(
