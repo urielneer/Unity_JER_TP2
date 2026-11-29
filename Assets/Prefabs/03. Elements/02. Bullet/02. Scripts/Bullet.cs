@@ -94,12 +94,24 @@ public class Bullet : MonoBehaviour
             public void ImpactStart()
             {
                 // Has Hit Player ? //
+                if (!R_Bool_ValidShot || R_GObj_Target == null)
+                {
+                    Debug.Log("ObstacleShot or Target already destroyed");
+                    return;
+                }
                     if (R_Bool_ValidShot)
                     {
                         if (R_GObj_Target.TryGetComponent<PowerUp>(out PowerUp Pup_Target))
                         {
                             R_PChar_Caster.OnPowerUpHit(Pup_Target.PowerUpID);
-                            PhotonNetwork.Destroy(Pup_Target.photonView);
+                            if (Pup_Target.photonView.IsMine)
+                            {
+                                PhotonNetwork.Destroy(Pup_Target.photonView);
+                            }
+                            else
+                            {
+                                Pup_Target.photonView.RPC(nameof(PowerUp.RPC_RequestDestroy), RpcTarget.MasterClient);
+                            }
                         }
                         else
                         if (R_GObj_Target.transform.parent.gameObject.TryGetComponent<EnemyCharacter>(out EnemyCharacter EChar_Target))

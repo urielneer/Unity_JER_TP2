@@ -133,5 +133,15 @@ public class PowerUp : MonoBehaviourPunCallbacks
                 }
             #endregion Reusables
         #endregion Animation Methods
+        #region    PUN 
+            [PunRPC]
+            public void RPC_RequestDestroy()
+            {
+                if (photonView.IsMine && this != null && gameObject != null)
+                {
+                    PhotonNetwork.Destroy(gameObject);
+                }
+            }    
+        #endregion PUN  
     #endregion Methods
 }
