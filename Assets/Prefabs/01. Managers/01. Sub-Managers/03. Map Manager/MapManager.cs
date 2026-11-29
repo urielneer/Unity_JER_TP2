@@ -64,8 +64,6 @@ public class MapManager : BaseManager<MapManager>
                                 R_Int_PlayersRemaining = PhotonNetwork.CurrentRoom.PlayerCount;
                             // Menu Manager Communication - Change to Loading //
                                 MasterManager.Instance.MenuManager.OpenMenu("LoadingMenu");
-                            // MapManager - Search Container //
-                                I_Trfm_PowerUpContainer = (Object.FindFirstObjectByType<PowerUpContainer>()).gameObject.transform;
                             // NetworkManager - PUN Network Code //
                                 if (PhotonNetwork.IsMasterClient)
                                 {
