@@ -53,8 +53,8 @@ MonoBehaviour:
   _windhornSpoil: 5
   _WindhornDelay: 4
   _powerUpSpeedLimits:
-  - 5
-  - 9
+  - 3
+  - 6
   _powerUpLifeLimits:
   - 20
   - 30
