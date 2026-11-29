@@ -57,7 +57,6 @@ public class PowerUp : MonoBehaviourPunCallbacks
             public void Spawn(object[] Obj_Data)
             {  
                 OnStartUp();
-                transform.SetParent((Transform) Obj_Data[5]);
                 this.transform.localScale = Vector3.one;
                 if (PhotonNetwork.IsMasterClient)
                 {   
