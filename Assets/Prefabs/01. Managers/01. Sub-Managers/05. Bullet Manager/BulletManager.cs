@@ -12,11 +12,15 @@ public class BulletManager : BaseManager<BulletManager>
 { 
     #region    Variables
         [Header(" All Character Settings")]
-            [SerializeField] float _speed;
-            float I_Flt_Speed;
-            [SerializeField] float _damage;
-            float I_Flt_Damage;
-        [Header(" Manager Settings")]
+            private float IO_Flt_RelocationWait;
+            public float RelocationWait => IO_Flt_RelocationWait;
+            private float IO_Flt_ShootoutWait;
+            public float ShootoutWait => IO_Flt_ShootoutWait;
+            [SerializeField] ShootTimer _timer;
+            ShootTimer I_ST_Timer;
+            private bool R_Bool_IsShootOutTime;
+            public bool IsShootOutTime => R_Bool_IsShootOutTime;
+    [Header(" Manager Settings")]
             [SerializeField] Bullet _prefab;
             Bullet I_Ctm_Bllt_Prefab;
             [SerializeField] private Transform _bulletContainer;
@@ -28,11 +32,7 @@ public class BulletManager : BaseManager<BulletManager>
             {
                 // Singleton Operations //
                     base.Awake();
-                // Variables //
-                    I_Trfm_BulletContainer = _bulletContainer;
-                    I_Flt_Speed = _speed;
-                    I_Flt_Damage = _damage;
-                    I_Ctm_Bllt_Prefab = _prefab;
+                    OnStartUp();
             }
         #endregion Unity Methods
         #region    Override Methods
@@ -40,6 +40,10 @@ public class BulletManager : BaseManager<BulletManager>
             {
                 // Resume Base //
                     base.OnStartUp();
+                // Variables //
+                    I_ST_Timer = _timer;
+                    I_Trfm_BulletContainer = _bulletContainer;
+                    I_Ctm_Bllt_Prefab = _prefab;
                 // Scene dependant Behaviour //
                     switch (SceneManager.GetActiveScene().buildIndex) 
                     {
@@ -50,6 +54,7 @@ public class BulletManager : BaseManager<BulletManager>
                             {
                                 Tfrm_Bullet.GetComponent<Bullet>().OnStartUp();
                             }
+                            I_ST_Timer.OnStartUp();
                         break;
                     }
             }
@@ -80,11 +85,21 @@ public class BulletManager : BaseManager<BulletManager>
                         case 0:
                         break;
                         case 1: // Level //
+                            I_ST_Timer.OnFixedUpdate(Flt_FixedDT);
                         break;
                     }
             }
         #endregion Override Methods
         #region    Custom Methods
+            public void LiveOpsRequest(float FltA1_RelocationWait, float Flt_ShootoutWait)
+            {
+                IO_Flt_RelocationWait = FltA1_RelocationWait;
+                IO_Flt_ShootoutWait = Flt_ShootoutWait;
+            }
+            public void ShootOutUpdate(bool Bool_Input)
+            { 
+                R_Bool_IsShootOutTime = Bool_Input;
+            }
             public void SpawnBullet(Vector3 Vec3_Pos)
             {
                 #region    Spawn

@@ -614,6 +614,10 @@ PrefabInstance:
       value: Bullet Manager
       objectReference: {fileID: 0}
     - target: {fileID: 3223036978052631767, guid: 7d48881a26017fd4b9ac0b2c87f41088, type: 3}
+      propertyPath: _timer
+      value: 
+      objectReference: {fileID: 7404714212990673185}
+    - target: {fileID: 3223036978052631767, guid: 7d48881a26017fd4b9ac0b2c87f41088, type: 3}
       propertyPath: _bulletContainer
       value: 
       objectReference: {fileID: 1453465519231136435}
@@ -1685,7 +1689,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3998762188686847156, guid: 17accd5d5f098a74d86a721d10024cc9, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0
+      value: -20
       objectReference: {fileID: 0}
     - target: {fileID: 4154086654197632775, guid: 17accd5d5f098a74d86a721d10024cc9, type: 3}
       propertyPath: m_AnchorMax.y
@@ -3192,3 +3196,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 514308209644847806, guid: 17accd5d5f098a74d86a721d10024cc9, type: 3}
   m_PrefabInstance: {fileID: 6584163488617939563}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7404714212990673185 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4439829699714294602, guid: 17accd5d5f098a74d86a721d10024cc9, type: 3}
+  m_PrefabInstance: {fileID: 6584163488617939563}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b9e6e7f65f716f41b57c6430538bdd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'

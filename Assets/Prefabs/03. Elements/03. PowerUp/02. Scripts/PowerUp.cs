@@ -61,7 +61,6 @@ public class PowerUp : MonoBehaviourPunCallbacks
                 this.transform.localScale = Vector3.one;
                 if (PhotonNetwork.IsMasterClient)
                 {   
-                    Debug.Log((int)Obj_Data[0]+" " +(float)Obj_Data[1]);
                     transform.localPosition = new Vector2
                                                   (
                                                       transform.parent.GetComponent<PowerUpContainer>().SpawnPointLocation[(int)Obj_Data[0]],

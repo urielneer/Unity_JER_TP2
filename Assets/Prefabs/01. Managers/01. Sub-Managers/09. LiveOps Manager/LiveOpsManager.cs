@@ -119,6 +119,8 @@ public class LiveOpsManager : BaseManager<CharacterManager>
                             CharacterManager.Instance.LiveOpsRequest(IO_Flt_MaxHealth, IO_Flt_HealthRegen, IO_Flt_Damage, IO_Flt_MaxWindhorn, IO_Flt_WindhornRegen, IO_Flt_WindhornSpoil, IO_Flt_WindhornDelay, IO_FltA1_AnimationSpeed);
 
                             MapManager.Instance.LiveOpsRequest(IO_FltA1_PowerUpSpeedLimits, IO_FltA1_PowerUpLifeLimits);
+
+                            BulletManager.Instance.LiveOpsRequest(IO_Flt_RelocationWait, IO_Flt_ShootoutWait);
                         break;
                     }
                 }

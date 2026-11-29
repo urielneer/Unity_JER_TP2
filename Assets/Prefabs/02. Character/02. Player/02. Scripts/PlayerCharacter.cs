@@ -65,7 +65,6 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     private bool R_Bool_IsWindhorning;
                     private bool R_Bool_IsFullReloading;
 
-                    private bool R_Bool_IsShootOutTime;
             [Header(" State Settings")]
                 // Runtime //
                     public bool IsStunned => O_Bool_IsStunned;
@@ -149,8 +148,6 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     R_Bool_IsShooting = false;
                     R_Bool_IsReloading = false;
                     O_Bool_IsHealing = false; 
-                    R_Bool_IsShootOutTime = true;
-//                    R_Bool_IsShootOutTime = false;
             
                     O_Bool_IsDamaged = false;
                     O_Bool_IsStunned = false;
@@ -411,12 +408,22 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                 public void OnStartedMoving(Vector2 Vec2_Input)
                 {
                     // Valdidation //
+Debug.Log
+(
+"Move?:\n"+
+MasterManager.Instance.BulletManager.IsShootOutTime+" || // Stop If Shootout Time //\n"+
+R_Bool_WasKilled      +" || // Stop If Dead //\n"+
+O_Bool_IsDamaged      +" || // Stop If Damaged //\n"+
+O_Bool_IsStunned      +" || // Stop If Afected By A Windhorn //\n"+
+R_Bool_IsReloading    +" || // Stop If Reloading //\n"+
+R_Bool_IsShooting     +"    // Stop If Shooting //\n"
+);
                         #region    Should Proceed [?]
                             if 
                             (
-//                                    R_Bool_IsShootOutTime || // Stop If Shootout Time //
+                                MasterManager.Instance.BulletManager.IsShootOutTime || // Stop If Shootout Time //
                                 R_Bool_WasKilled      || // Stop If Dead //
-                                O_Bool_IsDamaged     || // Stop If Damaged //
+                                O_Bool_IsDamaged      || // Stop If Damaged //
                                 O_Bool_IsStunned      || // Stop If Afected By A Windhorn //
                                 R_Bool_IsReloading    || // Stop If Reloading //
                                 R_Bool_IsShooting        // Stop If Shooting //
@@ -464,16 +471,30 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                 }
                 public void OnStartedShooting() 
                 {   
+Debug.Log
+(
+"Shoot?:\n"+
+!MasterManager.Instance.BulletManager.IsShootOutTime + " || // Stop If Outside Of Shootout Time //\n"+
+R_Bool_IsHiding       + " || // Stop If Hiding //\n" +
+R_Bool_WasKilled      + " || // Stop If Dead //\n"+
+O_Bool_IsDamaged      + " || // Stop If Damaged //\n"+
+O_Bool_IsStunned      + " || // Stop If Afected By A Windhorn //\n"+
+R_Bool_IsReloading    + " || // Stop If Reloading //\n"+
+R_Bool_IsShooting     + " || // Stop If Shooting //\n"+
+!O_Bool_CanShoot      + " || // Stop If Not Allowed To Shoot //\n"+
+(I_Int_BulletCount < 1) + "    // Stop If Cillinder Is Empty //"
+);
                     // Valdidation //
                         #region    Should Proceed [?]
                             if 
                             (
-                                !R_Bool_IsShootOutTime || // Stop If Outside Of Shootout Time //
+                                !MasterManager.Instance.BulletManager.IsShootOutTime || // Stop If Outside Of Shootout Time //
                                 R_Bool_IsHiding        || // Stop If Hiding //
                                 R_Bool_WasKilled       || // Stop If Dead //
                                 O_Bool_IsDamaged       || // Stop If Damaged //
                                 O_Bool_IsStunned       || // Stop If Afected By A Windhorn //
                                 R_Bool_IsReloading     || // Stop If Reloading //
+                                R_Bool_IsShooting      || // Stop If Shooting //
                                 !O_Bool_CanShoot       || // Stop If Not Allowed To Shoot //
                                 I_Int_BulletCount < 1     // Stop If Cillinder Is Empty //
                             )
@@ -495,11 +516,23 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                 }
                 public void OnStartedReloading() 
                 {
+Debug.Log
+(
+"Reload?:\n"+
+!MasterManager.Instance.BulletManager.IsShootOutTime + " || // Stop If Outside Of Shootout Time //\n"+
+R_Bool_IsHiding      + " || // Stop If Hiding //\n" +
+R_Bool_WasKilled      +" || // Stop If Dead //\n"+
+O_Bool_IsDamaged      +" || // Stop If Damaged //\n"+
+O_Bool_IsStunned      +" || // Stop If Afected By A Windhorn //\n"+
+R_Bool_IsReloading    +" || // Stop If Reloading //\n"+
+R_Bool_IsShooting     + " || // Stop If Shooting //\n"+
+(I_Int_BulletCount > 5) + "    // Stop If Cillinder Is Full //"
+);
                     // Valdidation //
                         #region    Should Proceed [?]
                             if 
                             (
-                                !R_Bool_IsShootOutTime || // Stop If Outside Of Shootout Time //
+                                !MasterManager.Instance.BulletManager.IsShootOutTime || // Stop If Outside Of Shootout Time //
                                 R_Bool_WasKilled       || // Stop If Dead //
                                 O_Bool_IsDamaged       || // Stop If Damaged //
                                 O_Bool_IsStunned       || // Stop If Afected By A Windhorn //
@@ -519,6 +552,17 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                 }
                 public void OnStartedWindhorn() 
                 {
+Debug.Log
+(
+"Windhorn?:\n"+
+I_GBW_Windhorn.Current != I_GBW_Windhorn.Max + " || // Stop I Windhornbar is empty //\n" +
+R_Bool_IsHiding      + " || // Stop If Hiding //\n" +
+R_Bool_WasKilled      +" || // Stop If Dead //\n"+
+O_Bool_IsDamaged      +" || // Stop If Damaged //\n"+
+O_Bool_IsStunned      +" || // Stop If Afected By A Windhorn //\n"+
+R_Bool_IsShooting     + " || // Stop If Shooting //\n"+
+R_Bool_IsReloading    +" || // Stop If Reloading //\n"
+);
                     // Valdidation //
                         #region    Should Proceed [?]
                             if
@@ -528,6 +572,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                                 R_Bool_WasKilled                             || // Stop If Dead //
                                 O_Bool_IsDamaged                             || // Stop If Damaged //
                                 O_Bool_IsStunned                             || // Stop If Afected By A Windhorn //
+                                R_Bool_IsShooting                            || // Stop If Shooting //
                                 R_Bool_IsReloading                              // Stop If Reloading //
                             )
                             return;
