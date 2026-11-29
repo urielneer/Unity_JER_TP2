@@ -309,6 +309,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GUIBar_Windhorn
   _animator: {fileID: 1759133658057147660}
   _bar: {fileID: 4128111269135326686}
+  _waitTime: 0.05
 --- !u!114 &4128111269135326686 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8392490960605667026, guid: f25150e921dc2f1429c90a712f6786cf, type: 3}

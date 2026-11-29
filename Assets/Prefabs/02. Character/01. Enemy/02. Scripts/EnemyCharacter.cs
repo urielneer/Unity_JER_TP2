@@ -29,7 +29,8 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                     private bool R_Bool_IsHiding;
                     public bool IsHiding => R_Bool_IsHiding;
                     private bool R_Bool_IsRelocating; 
-                    private bool R_Bool_HasReachedLocation; 
+                    private bool O_Bool_HasReachedLocation;
+                    public bool HasReachedLocation => O_Bool_HasReachedLocation; 
                     [SerializeField] private float _movementCoyoteTime;
                     float I_Flt_MovementCoyoteTime;
                     float R_Flt_MovementCoyoteCounter;
@@ -104,7 +105,7 @@ public class EnemyCharacter : BasePlayer, IPunObservable
 
                     R_Bool_IsHiding = false;
                     R_Bool_IsRelocating = false; 
-                    R_Bool_HasReachedLocation = true; 
+                    O_Bool_HasReachedLocation = true; 
                     R_Bool_WasMovementCTEnabled = false; 
 
                     R_Bool_IsShooting = false;
@@ -134,7 +135,7 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                         if (R_Bool_WasMovementCTEnabled)
                             R_Flt_MovementCoyoteCounter -= Flt_DT;
                     // Execute "Coyote" Stashed Movement //
-                        if (R_Bool_WasMovementCTEnabled && (R_Flt_MovementCoyoteCounter > 0) && R_Bool_HasReachedLocation)
+                        if (R_Bool_WasMovementCTEnabled && (R_Flt_MovementCoyoteCounter > 0) && O_Bool_HasReachedLocation)
                              OnStartedMoving(R_Vec2_StashedLocation);
                         else
                             if (R_Flt_MovementCoyoteCounter < 0)
@@ -311,7 +312,7 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                             R_Vec2_StashedLocation = new Vector2();
                             R_Bool_WasMovementCTEnabled = false;
                             R_Flt_MovementCoyoteCounter = 0;
-                            R_Bool_HasReachedLocation = true;
+                            O_Bool_HasReachedLocation = true;
                             ResetAnimBooleans(true, 1); // -1: None / 0: IsHidden? / 1: IsDamaged? / 2: IsShooting? / 3: IsReloading? / 4: IsWindhorning? / 5: IsStunned? / 6: Healing PU / 7: FullReload PU //
                             O_Int_LocationIndex = (R_Vec2_OldLocation.x, R_Vec2_OldLocation.y) switch 
                                                   {
@@ -382,7 +383,7 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                             return;
                         #endregion Should Proceed [?] 
                     // Logic //
-                        if (R_Bool_HasReachedLocation)
+                        if (O_Bool_HasReachedLocation)
                         {
                             // Get New Location //
                                 int Int_PotentialLocation = (Vec2_Input.x, Vec2_Input.y) switch 
@@ -408,7 +409,7 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                                                                 true: 
                                                                 false;
                                     // Change Position //
-                                        R_Bool_HasReachedLocation = false;
+                                        O_Bool_HasReachedLocation = false;
                                         if (R_Bool_IsHiding)
                                             R_Bool_IsHiding = false;
                                         else
@@ -470,14 +471,14 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                     }
                     else
                     {
-                        if (!R_Bool_HasReachedLocation && (O_Int_LocationIndex == 5))
-                            R_Bool_HasReachedLocation = true;
+                        if (!O_Bool_HasReachedLocation && (O_Int_LocationIndex == 5))
+                            O_Bool_HasReachedLocation = true;
                     }
                 }
                 public void OtherShowOver()
                 {
-                    if (!R_Bool_HasReachedLocation)
-                         R_Bool_HasReachedLocation = true;
+                    if (!O_Bool_HasReachedLocation)
+                         O_Bool_HasReachedLocation = true;
                 }
                 public void OtherDamageOver()
                 {
@@ -511,8 +512,8 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                 }
                 public void OtherStunShowOver()
                 {
-                    if (!R_Bool_HasReachedLocation)
-                         R_Bool_HasReachedLocation = true;
+                    if (!O_Bool_HasReachedLocation)
+                         O_Bool_HasReachedLocation = true;
                 }
                 public void OtherStunLoopOver()
                 {
@@ -544,7 +545,7 @@ public class EnemyCharacter : BasePlayer, IPunObservable
             public void ResetAnimBooleans(bool? B_Input, int Int_Input) // -1: None / 0: IsHidden? / 1: IsDamaged? / 2: IsShooting? / 3: IsReloading? / 4: IsWindhorning? / 5: IsStunned? / 6: Healing PU / 7: FullReload PU //
             {
                 if (B_Input != null)
-                    R_Bool_HasReachedLocation = (bool) B_Input;
+                    O_Bool_HasReachedLocation = (bool) B_Input;
                 // Position? //
                     R_Bool_IsHiding        = (Int_Input == 0) ? 
                                              true : false;

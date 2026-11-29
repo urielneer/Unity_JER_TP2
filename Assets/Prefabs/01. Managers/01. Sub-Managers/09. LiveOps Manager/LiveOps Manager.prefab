@@ -48,8 +48,8 @@ MonoBehaviour:
   _maxHealth: 100
   _healthRegen: 20
   _damage: 30
-  _maxWindhorn: 100
-  _windhornRegen: 10
+  _maxWindhorn: 80
+  _windhornRegen: 0.25
   _windhornSpoil: 5
   _WindhornDelay: 4
   _powerUpSpeedLimits:
