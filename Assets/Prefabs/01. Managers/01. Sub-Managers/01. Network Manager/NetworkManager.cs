@@ -16,6 +16,7 @@ public class NetworkManager : BaseManager<NetworkManager>
         #endregion Menu
         #region    Manager-To-Manager Data
             private bool O_Bool_IsStatusOn = false;
+            private bool R_Bool_KeepErrorOpen = false;
             public bool IsStatusOn => O_Bool_IsStatusOn;
         #endregion Manager-To-Manager Data
     #endregion Variables
@@ -43,7 +44,12 @@ public class NetworkManager : BaseManager<NetworkManager>
                         PhotonNetwork.ConnectUsingSettings();
                         PhotonNetwork.SendRate = 30;
                         PhotonNetwork.SerializationRate = 30;
-                        PhotonNetwork.NetworkingClient.LoadBalancingPeer.DisconnectTimeout = 2000;
+                        // Timeout por defecto de Photon (10 s). Con 2 s el Lag Simulator generaba desconexiones falsas //
+                        PhotonNetwork.NetworkingClient.LoadBalancingPeer.DisconnectTimeout = 10000;
+                        // Seguir enviando keep-alive si la ventana pierde foco (alt-tab en la defensa) //
+                        PhotonNetwork.KeepAliveInBackground = 30f;
+                    // Reconexion - Asegurar que exista el servicio //
+                        PhotonSeamlessReconnection.EnsureExists(this.gameObject);
                         O_Bool_IsStatusOn = true;
                         Debug.Log("[Network Manager] Status: 'On'");
                 }
@@ -53,11 +59,14 @@ public class NetworkManager : BaseManager<NetworkManager>
             #region    Title Room
                 public override void OnConnectedToMaster()
                 {
+                    // Si estamos en medio de una reconexion, la maneja PhotonSeamlessReconnection //
+                        if (PhotonSeamlessReconnection.IsReconnecting) return;
                     // PUN //
                         PhotonNetwork.JoinLobby();
                         PhotonNetwork.AutomaticallySyncScene = true;
-                    // Menu Manager Communication - Change to Loading //
-                        MasterManager.Instance.MenuManager.OpenMenu("TitleMenu");
+                    // Menu Manager Communication - Change to Title (salvo que estemos mostrando un error) //
+                        if (R_Bool_KeepErrorOpen) R_Bool_KeepErrorOpen = false;
+                        else MasterManager.Instance.MenuManager.OpenMenu("TitleMenu");
                     Debug.Log("[Network Manager] Status: 'Joined Master'");
                 }
                 public override void OnJoinedLobby()
@@ -68,6 +77,10 @@ public class NetworkManager : BaseManager<NetworkManager>
             #region    Find Room
                 public override void OnJoinedRoom()
                 {
+                    // Reingreso por reconexion: NO volver a armar la sala de espera //
+                        if (PhotonSeamlessReconnection.IsReconnecting) return;
+                    // Guardar la sala para poder reingresar si se corta //
+                        PhotonSeamlessReconnection.Instance?.SetTargetRoom(PhotonNetwork.CurrentRoom.Name);
                     // Menu Manager Communication //
                         // Variables //
                             MenuTypeWaitingRoom Ctm_MTWR_Reference = (MasterManager.Instance.MenuManager.GetMenuReference("WaitingRoom")).gameObject.GetComponent<MenuTypeWaitingRoom>();
@@ -97,37 +110,15 @@ public class NetworkManager : BaseManager<NetworkManager>
                     // Menu Manager Communication //
                         // Update Room //
                             Ctm_MTWR_Reference.SetUpRoom();
-                    // Si se fue el Vigilante, elegir otro y reiniciar //
-                        ReassignVigilantIfNeeded(PUNPl_OtherPlayer);
-                    Debug.Log("[Network Manager] Status: 'Player Left Room'");
-                }
-                private void ReassignVigilantIfNeeded(Player PUNPl_Gone)
-                {
-                    // Solo el Master decide //
-                        if (!PhotonNetwork.IsMasterClient) return;
-                        if (PhotonNetwork.CurrentRoom == null) return;
-                    // Era el Vigilante el que se fue ? //
-                        if (!PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("VigilantActor", out object Obj_Actor)) return;
-                        if ((int) Obj_Actor != PUNPl_Gone.ActorNumber) return;
-                    // Elegir reemplazo //
-                        Player PUNPl_New = null;
-                        foreach (Player PUNPl_Candidate in PhotonNetwork.PlayerList)
-                        {
-                            if (PUNPl_Candidate.ActorNumber == PUNPl_Gone.ActorNumber) continue;
-                            PUNPl_New = PUNPl_Candidate;
-                            break;
-                        }
-                        if (PUNPl_New == null) return;
-                    // Publicar nuevo Vigilante //
-                        PhotonNetwork.CurrentRoom.SetCustomProperties(new ExitGames.Client.Photon.Hashtable { { "VigilantActor", PUNPl_New.ActorNumber } });
-                        Debug.Log("[Network Manager] Vigilante se fue. Nuevo Vigilante: Actor " + PUNPl_New.ActorNumber + ". Reiniciando partida.");
-                    // Reiniciar la ronda para todos //
-                        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex == 1)
-                            PhotonNetwork.LoadLevel(1);
+                    Debug.Log("[Network Manager] Status: 'Player Left Room' (inactivo: " + PUNPl_OtherPlayer.IsInactive + ")");
+                    // El manejo de desconexion en partida (pausa / victoria por abandono) lo hace el GameManager //
                 }
                 public override void OnLeftRoom() // CURRENT PLAYER LEAVES THE ROOM //
                 {
                     Debug.Log("[Network Manager] Status: 'Left Room'");
+                    // Photon tambien llama a OnLeftRoom cuando se CORTA la conexion. //
+                    // En ese caso no volvemos al menu: intentamos reconectar sin perder la partida //
+                        if (!PhotonSeamlessReconnection.IsManualLeave) return;
                     // Volver al menu principal //
                         MasterManager.Instance.GameManager.ShowCursor();
                         ReturnToTitle();
@@ -137,13 +128,32 @@ public class NetworkManager : BaseManager<NetworkManager>
                 public override void OnCreateRoomFailed(short Shrt_ReturnCode, string Str_Message)
                 {
                     // Menu Manager Communication - Change to Loading //
-                        MasterManager.Instance.MenuManager.OpenMenu("ErrorMenu"); 
-                        (MasterManager.Instance.MenuManager.GetMenuReference("CreateRoomMenu")).gameObject.GetComponent<MenuTypeError>().PrintError(Str_Message);
+                        ShowError(Str_Message);
                     Debug.Log("[Network Manager] Status: 'ERROR FOUND!: "+Str_Message+"'");
                 }
             #endregion Error Room
         #endregion PUN Methods
         #region    Custom Methods
+            // Muestra la pantalla de error con un mensaje. Se usa tambien desde la reconexion //
+            public void ShowError(string Str_Message)
+            {
+                MasterManager.Instance.GameManager.ShowCursor();
+                MasterManager.Instance.MenuManager.OpenMenu("ErrorMenu");
+                BaseMenuType Ctm_BMT_Error = MasterManager.Instance.MenuManager.GetMenuReference("ErrorMenu");
+                if (Ctm_BMT_Error != null && Ctm_BMT_Error.TryGetComponent<MenuTypeError>(out MenuTypeError Ctm_MTE_Error))
+                    Ctm_MTE_Error.PrintError(Str_Message);
+            }
+            // Vuelta al menu principal cuando se perdio la partida definitivamente //
+            public void ForceReturnToTitle(string Str_Reason)
+            {
+                PhotonSeamlessReconnection.MarkManualLeave();
+                if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom();
+                GameResultScreen.Hide();
+                if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex != 0)
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+                ShowError(Str_Reason);
+                R_Bool_KeepErrorOpen = true;
+            }
             public void StartGame()
             {
                 // PUN //
@@ -161,6 +171,8 @@ public class NetworkManager : BaseManager<NetworkManager>
             public void LeaveGame()
             {
                 Debug.Log("[Network Manager] Status: 'Leaving Game'");
+                // Salida voluntaria: no reconectar //
+                    PhotonSeamlessReconnection.MarkManualLeave();
                 // Devolver el control del mouse antes de volver al menu //
                     MasterManager.Instance.GameManager.ShowCursor();
                     MasterManager.Instance.InputManager.DisableInputPlayerActions();
@@ -182,6 +194,7 @@ public class NetworkManager : BaseManager<NetworkManager>
             }
             public void JoinRoom(RoomInfo PUNRI_Input)
             {
+                PhotonSeamlessReconnection.ClearManualLeave();
                 // Variables //
                     MenuTypeFindRoom Ctm_MTFR_Reference = (MasterManager.Instance.MenuManager.GetMenuReference("FindRoomMenu")).gameObject.GetComponent<MenuTypeFindRoom>();
                     MenuTypeWaitingRoom Ctm_MTWR_Reference = (MasterManager.Instance.MenuManager.GetMenuReference("WaitingRoom")).gameObject.GetComponent<MenuTypeWaitingRoom>();
@@ -198,6 +211,7 @@ public class NetworkManager : BaseManager<NetworkManager>
             }
             public void CreateRoom()
             {
+                PhotonSeamlessReconnection.ClearManualLeave();
                 // Variables //
                     MenuTypeCreateRoom Ctm_MTCR_Reference = (MasterManager.Instance.MenuManager.GetMenuReference("CreateRoomMenu")).gameObject.GetComponent<MenuTypeCreateRoom>();
                     MenuTypeWaitingRoom Ctm_MTWR_Reference = (MasterManager.Instance.MenuManager.GetMenuReference("WaitingRoom")).gameObject.GetComponent<MenuTypeWaitingRoom>();
@@ -207,8 +221,13 @@ public class NetworkManager : BaseManager<NetworkManager>
                         MaxPlayers = Ctm_MTCR_Reference.RoomSize,
                         IsVisible = true,
                         IsOpen = true,
-                        EmptyRoomTtl = 0,
-                        CleanupCacheOnLeave = true
+                        // Reconexion: el jugador que se cae queda "inactivo" en la sala durante PlayerTtl //
+                        // y puede reingresar con ReconnectAndRejoin() sin perder su lugar ni el estado //
+                        PlayerTtl = PhotonSeamlessReconnection.PlayerTtlMs,
+                        EmptyRoomTtl = PhotonSeamlessReconnection.PlayerTtlMs,
+                        CleanupCacheOnLeave = false,
+                        // Necesario para que el que sigue en la sala vea el ActorNumber del que vuelve //
+                        PublishUserId = true
                     };
                 // Error Exit //
                     if (string.IsNullOrEmpty(Ctm_MTCR_Reference.RoomName))
@@ -242,6 +261,7 @@ public class NetworkManager : BaseManager<NetworkManager>
                         Ctm_MTFR_Reference.ClearRoomList();
                         Ctm_MTWR_Reference.ClearPlayerList();
                 // Network anager - Leave //
+                    PhotonSeamlessReconnection.MarkManualLeave();
                     PhotonNetwork.LeaveRoom();
                 // Menu Manager Communication // 
                     // Clear All //

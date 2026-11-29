@@ -238,6 +238,7 @@ GameObject:
   - component: {fileID: 8485616778847197743}
   - component: {fileID: 9142190098810015599}
   - component: {fileID: 9094603341740400902}
+  - component: {fileID: 4815162342001337001}
   m_Layer: 0
   m_Name: Bullets
   m_TagString: Untagged
@@ -245,6 +246,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &4815162342001337001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 667544515913292355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cfc1afb22d744169fef567aed59848a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _image: {fileID: 9094603341740400902}
+  _bulletSprites:
+  - {fileID: 21300000, guid: b88c5dd799995e041a3bf790ce8542f5, type: 3}
+  - {fileID: 21300000, guid: 2c50d738527036343af7454053bf999b, type: 3}
+  - {fileID: 21300000, guid: 00dc16576254b4b4898e2001ddb808a8, type: 3}
+  - {fileID: 21300000, guid: 0b5372500d635694ebdd6912e31cda80, type: 3}
+  - {fileID: 21300000, guid: 290ecfa63c130e64f8e8ff9748d12be8, type: 3}
+  - {fileID: 21300000, guid: 7434057677642dd4391812354c6e4b64, type: 3}
+  - {fileID: 21300000, guid: ec296ab02418952458550a4869e52bb0, type: 3}
 --- !u!224 &8485616778847197743
 RectTransform:
   m_ObjectHideFlags: 0

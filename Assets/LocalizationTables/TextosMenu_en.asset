@@ -66,6 +66,202 @@ MonoBehaviour:
     m_Localized: Return
     m_Metadata:
       m_Items: []
+  - m_Id: 990000000000
+    m_Localized: "Clear"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000001
+    m_Localized: "Rain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000002
+    m_Localized: "Fog"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000003
+    m_Localized: "Snow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000004
+    m_Localized: "Cloudy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000005
+    m_Localized: "Storm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000006
+    m_Localized: "{0} left the duel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000007
+    m_Localized: "You left the duel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000008
+    m_Localized: "You beat {0}. The town is yours!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000009
+    m_Localized: "{0} was faster."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000010
+    m_Localized: "DRAW!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000011
+    m_Localized: "You already used your action this phase"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000012
+    m_Localized: "STUNNED! You can't act"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000013
+    m_Localized: "ONE action: Left click: shoot  \u00B7  Right click: reload  \u00B7  Middle click: horn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000014
+    m_Localized: "WASD/QE: move (S: hide)  \u00B7  Middle click: horn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000015
+    m_Localized: "Ammo {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000016
+    m_Localized: "HORN BLAST! You are stunned"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000017
+    m_Localized: "Horn blast!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000018
+    m_Localized: "Horn x{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000019
+    m_Localized: "Your cylinder is already full"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000020
+    m_Localized: "disconnected"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000021
+    m_Localized: "Duel!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000022
+    m_Localized: "Waiting for opponent..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000023
+    m_Localized: "Missed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000024
+    m_Localized: "Duel over"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000025
+    m_Localized: "Hit!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000026
+    m_Localized: "Your opponent got it first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000027
+    m_Localized: "Full reload!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000028
+    m_Localized: "+1 Life"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000029
+    m_Localized: "PAUSED - {0} disconnected"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000030
+    m_Localized: "waiting {0}s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000031
+    m_Localized: "PREPARE - Round {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000032
+    m_Localized: "Reloaded"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000033
+    m_Localized: "Action out of time"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000034
+    m_Localized: "Connection lost...\nReconnecting"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000035
+    m_Localized: "Connection lost...\nReconnecting (attempt {0}/{1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000036
+    m_Localized: "OPPONENT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000037
+    m_Localized: "They took cover first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000038
+    m_Localized: "Out of ammo! Reload"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000039
+    m_Localized: "stunned"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000040
+    m_Localized: "You took cover in time!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000041
+    m_Localized: "They shot first!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000042
+    m_Localized: "You got hit!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000043
+    m_Localized: "FIRE!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000044
+    m_Localized: "Duel!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000045
+    m_Localized: "Game paused"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000046
+    m_Localized: "Move!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000047
+    m_Localized: "Life"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000048
+    m_Localized: "YOU"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

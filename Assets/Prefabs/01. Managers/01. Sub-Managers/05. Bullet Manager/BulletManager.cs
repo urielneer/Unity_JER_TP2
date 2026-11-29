@@ -85,7 +85,7 @@ public class BulletManager : BaseManager<BulletManager>
             }
         #endregion Override Methods
         #region    Custom Methods
-            public void SpawnBullet(Vector3 Vec3_Pos)
+            public Bullet SpawnBullet(Vector3 Vec3_Pos)
             {
                 #region    Spawn
                     // Spawn Bullet //
@@ -95,6 +95,7 @@ public class BulletManager : BaseManager<BulletManager>
                         Ctm_Bllt_Own.gameObject.transform.SetParent(I_Trfm_BulletContainer, true);
                         Ctm_Bllt_Own.transform.localScale = new Vector3(1,1,1);
                 #endregion Spawn
+                return Ctm_Bllt_Own;
             }
         #endregion Custom Methods
         #region    PUN         

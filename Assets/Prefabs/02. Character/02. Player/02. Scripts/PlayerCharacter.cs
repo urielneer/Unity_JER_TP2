@@ -49,6 +49,16 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     private bool R_Bool_IsHealing; 
 
                     private bool R_Bool_IsShootOutTime;
+                    private float R_Flt_ShootingTimer;
+            [Space(10)]
+            [Header(" Duelo (red)")]
+                // Ultima posicion NO escondida: si me aturden escondido, salgo ahi //
+                    private int R_Int_LastVisibleIndex = 2;
+                    private double R_Dbl_StunUntil = 0d;
+                    private int R_Int_LastReportedIndex = -1;
+                    public int LocationIndex => R_Int_LocationIndex;
+                    public bool IsHiding => R_Bool_IsHiding;
+                    private GameManager GM => MasterManager.Instance != null ? MasterManager.Instance.GameManager : null;
             [Space(10)]
             [Header(" State Settings")]
                 // Runtime //
@@ -120,6 +130,11 @@ public class PlayerCharacter : BasePlayer, IPunObservable
             public async void OnUpdate(float Flt_DT)
             #pragma warning restore CS1998
             {
+                #region    Duelo
+                    // Aturdido: lo decide el Master (StunUntil en la sala) + el aviso por RPC (lo que llegue primero) //
+                        double Dbl_Stun = System.Math.Max(R_Dbl_StunUntil, DuelState.Get(DuelState.StunUntil(DuelState.LocalActor), 0d));
+                        R_Bool_IsStunned = PhotonNetwork.InRoom && PhotonNetwork.Time < Dbl_Stun;
+                #endregion Duelo
                 #region    Movement
                     // Reduce "Coyote" Counter //
                         if (R_Bool_WasMovementCTEnabled)
@@ -192,7 +207,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                         R_Bool_HasReachedLocation = true;
                         R_Bool_IsHiding = false;
                         R_Bool_IsShooting = false;
-                        string Str_Temp = (I_Anim_Character.GetCurrentAnimatorClipInfo(0))[0].clip.name;
+                        string Str_Temp = CurrentClipName();
                         R_Int_LocationIndex = (Str_Temp.Substring(Math.Max(0, Str_Temp.Length - 2))) switch 
                                                 {
                                                     "LL" => 0,   // Bottom Left Corner  //
@@ -216,19 +231,133 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                 #endregion Combat
             #endregion Mirror Methods
         #endregion Custom Methods
+        #region    Duelo - API usada por GameManager
+            public void SetShootoutTime(bool Bool_Value)
+            {
+                R_Bool_IsShootOutTime = Bool_Value;
+                // Cada cambio de fase arranca "limpio": ningun estado de la fase anterior puede trabar al jugador //
+                    ClearActionLocks();
+            }
+            // Seguro contra trabas. Lo llama GameManager desde su propio Update (no depende de la cadena de //
+            // OnUpdate de los managers). El fin del disparo dependia de que el RIVAL terminara su animacion //
+            // (ida y vuelta por red): con lag, o si ese aviso se perdia, el jugador quedaba trabado para siempre. //
+            public void Watchdog(float Flt_DT)
+            {
+                if (R_Bool_IsShooting || R_Bool_WasDamaged || R_Bool_IsReloading || !O_Bool_CanShoot)
+                {
+                    R_Flt_ShootingTimer += Flt_DT;
+                    if (R_Flt_ShootingTimer > 1.5f) ClearActionLocks();
+                }
+                else R_Flt_ShootingTimer = 0f;
+            }
+            public void ClearActionLocks()
+            {
+                R_Flt_ShootingTimer = 0f;
+                R_Bool_IsShooting = false;
+                R_Bool_IsReloading = false;
+                R_Bool_WasDamaged = false;
+                O_Bool_CanShoot = true;
+                R_Bool_HasReachedLocation = true;
+                R_Bool_WasMovementCTEnabled = false;
+                R_Flt_MovementCoyoteCounter = 0;
+                R_Vec2_StashedLocation = new Vector2();
+                if (I_Anim_Character != null)
+                {
+                    I_Anim_Character.SetBool("IsShooting", false);
+                    I_Anim_Character.SetBool("IsDamaged", false);
+                }
+            }
+            // Antes: GetCurrentAnimatorClipInfo(0)[0] tiraba excepcion si el animator estaba en transicion //
+            private string CurrentClipName()
+            {
+                if (I_Anim_Character == null) return "";
+                AnimatorClipInfo[] Arr_Info = I_Anim_Character.GetCurrentAnimatorClipInfo(0);
+                if (Arr_Info == null || Arr_Info.Length == 0 || Arr_Info[0].clip == null) return R_Int_LocationIndex switch { 0 => "LL", 1 => "TL", 2 => "TM", 3 => "TR", 4 => "LR", _ => "HH" };
+                return Arr_Info[0].clip.name;
+            }
+            // El Master confirmo que me pegaron //
+            public void ApplyConfirmedDamage()
+            {
+                NotifyDamageUpdate(new Hashtable
+                {
+                    { IsHiding_KEY, false },
+                    { IsDamaged_KEY, true },
+                    { IsShooting_KEY, false },
+                });
+            }
+            // Bocinazo del rival: quedo aturdido y, si estaba escondido, salgo del escondite //
+            public void ApplyStun(double Dbl_Until)
+            {
+                R_Dbl_StunUntil = System.Math.Max(R_Dbl_StunUntil, Dbl_Until);
+                if (R_Int_LocationIndex == 5 || R_Bool_IsHiding)
+                    OnStartedMoving(OwnVector(R_Int_LastVisibleIndex), true);
+                R_Bool_IsStunned = true;
+            }
+            public void CancelPredictedAction()
+            {
+                O_Bool_CanShoot = true;
+            }
+            // Mandar mi posicion actual (resincronizacion tras reconexion / cambio de Master) //
+            public void BroadcastLocation()
+            {
+                GetComponent<PhotonView>().RPC(nameof(RPC_ForceLocationUpdate), RpcTarget.Others, MirroredVector(R_Int_LocationIndex));
+                R_Int_LastReportedIndex = -1;
+                ReportLocationIfChanged();
+            }
+            public void ResetForNewMatch()
+            {
+                if (I_Anim_Character != null)
+                {
+                    I_Anim_Character.Rebind();
+                    I_Anim_Character.Update(0f);
+                }
+                OnStartUp();
+                R_Int_LastVisibleIndex = 2;
+                R_Dbl_StunUntil = 0d;
+                R_Int_LastReportedIndex = -1;
+                ReportLocationIfChanged();
+            }
+            private void ReportLocationIfChanged()
+            {
+                if (R_Int_LocationIndex != 5) R_Int_LastVisibleIndex = R_Int_LocationIndex;
+                if (R_Int_LocationIndex == R_Int_LastReportedIndex) return;
+                R_Int_LastReportedIndex = R_Int_LocationIndex;
+                if (GM != null) GM.ReportLocation(R_Int_LocationIndex);
+            }
+            // Vector de input para cada posicion (mi vista) //
+            private static Vector2 OwnVector(int Int_Index)
+            {
+                switch (Int_Index)
+                {
+                    case 0:  return new Vector2(-1.00f, +0.00f);
+                    case 1:  return new Vector2(-0.71f, +0.71f);
+                    case 2:  return new Vector2(+0.00f, +1.00f);
+                    case 3:  return new Vector2(+0.71f, +0.71f);
+                    case 4:  return new Vector2(+1.00f, +0.00f);
+                    default: return new Vector2(+0.00f, -1.00f);
+                }
+            }
+            // Vector de mi posicion como la ve el rival (espejado) //
+            private static Vector2 MirroredVector(int Int_Index)
+            {
+                return OwnVector(LocationHistory.Mirror(Int_Index));
+            }
+        #endregion Duelo - API usada por GameManager
         #region Listener Methods
             #region    Callee Methods
                 #region   OnStarted
-                    public void OnStartedMoving(Vector2 Vec2_Input)
+                    public void OnStartedMoving(Vector2 Vec2_Input) { OnStartedMoving(Vec2_Input, false); }
+                    public void OnStartedMoving(Vector2 Vec2_Input, bool Bool_Forced)
                     {
                         // Valdidation //
                             #region    Should Proceed [?]
+                                // Solo se puede mover en la fase de Preparacion (reloj de red compartido) //
+                                if (!Bool_Forced && (GM == null || !GM.CanMove())) return;
                                 if 
                                 (
-//                                    R_Bool_IsShootOutTime || // Stop If Shootout Time //
+                                    (!Bool_Forced && R_Bool_IsStunned) || // Stop If Afected By A Windhorn //
                                     R_Bool_WasKilled      || // Stop If Dead //
                                     R_Bool_WasDamaged     || // Stop If Damaged //
-                                    R_Bool_IsStunned  || // Stop If Afected By A Windhorn //
                                     R_Bool_IsReloading    || // Stop If Reloading //
                                     R_Bool_IsShooting        // Stop If Shooting //
                                 )
@@ -297,6 +426,8 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                                                 },
                                             }; 
                                             GetComponent<PhotonView>().RPC(nameof(RPC_NotifyMovementUpdate),RpcTarget.Others, Hsh_Keys);
+                                        // Avisar al Master (historial para lag compensation) //
+                                            ReportLocationIfChanged();
                                     }
                             }
                             else
@@ -323,9 +454,9 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     {   
                         // Valdidation //
                             #region    Should Proceed [?]
+                                if (GM == null || !GM.CanAct()) return; // Fase de Accion + accion sin usar + no aturdido //
                                 if 
                                 (
-                                    !R_Bool_IsShootOutTime || // Stop If Outside Of Shootout Time //
                                     R_Bool_IsHiding        || // Stop If Hiding //
                                     R_Bool_WasKilled       || // Stop If Dead //
                                     R_Bool_WasDamaged      || // Stop If Damaged //
@@ -334,12 +465,21 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                                     !O_Bool_CanShoot          // Stop If Not Allowed To Shoot //
                                 )
                                 return;
+                                // Sin balas: avisar y no gastar la accion //
+                                if (GM.LocalAmmo <= 0)
+                                {
+                                    DuelHUD.Instance.Toast(Loc.Get("HudSinBalas", "¡Sin balas! Recargá"), 1f);
+                                    return;
+                                }
                             #endregion Should Proceed [?] 
                         // Logic //
+                            // El tiempo de red del disparo se toma ACA, en el momento del click //
+                                double Dbl_ShotTime = PhotonNetwork.Time;
+                                GM.MarkActionUsed();
                             R_Bool_HasReachedLocation = true;
                             R_Bool_IsHiding = false;
                             R_Bool_IsShooting = true;
-                            string Str_Temp = (I_Anim_Character.GetCurrentAnimatorClipInfo(0))[0].clip.name;
+                            string Str_Temp = CurrentClipName();
                             R_Int_LocationIndex = (Str_Temp.Substring(Math.Max(0, Str_Temp.Length - 2))) switch 
                                                     {
                                                         "LL" => 0,   // Bottom Left Corner  //
@@ -355,40 +495,50 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                             I_Anim_Character.SetBool("IsDamaged", R_Bool_WasDamaged);
                             I_Anim_Character.SetBool("IsShooting", R_Bool_IsShooting);
                             I_Anim_Character.SetInteger("Location", R_Int_LocationIndex); 
-                            I_Aim_Own.SpawnBullet();
+                            I_Aim_Own.SpawnBullet(Dbl_ShotTime);
                             O_Bool_CanShoot = false;
                             GetComponent<PhotonView>().RPC(nameof(RPC_NotifyShootUpdate),RpcTarget.Others, R_Int_LocationIndex);
+                            ReportLocationIfChanged();
                     }
                     public void OnStartedReloading() 
                     {
                         // Valdidation //
                             #region    Should Proceed [?]
+                                if (GM == null || !GM.CanAct()) return;
                                 if 
                                 (
-                                    !R_Bool_IsShootOutTime || // Stop If Outside Of Shootout Time //
                                     R_Bool_WasKilled       || // Stop If Dead //
                                     R_Bool_WasDamaged      || // Stop If Damaged //
                                     R_Bool_IsStunned   || // Stop If Afected By A Windhorn //
                                     R_Bool_IsShooting         // Stop If Shooting //
                                 )
                                 return;
+                                if (GM.LocalAmmo >= DuelConfig.MaxAmmo)
+                                {
+                                    DuelHUD.Instance.Toast(Loc.Get("HudCargado", "Ya tenés el tambor lleno"), 0.8f);
+                                    return;
+                                }
                             #endregion Should Proceed [?]
                         //  Logic //
+                            GM.RequestReload();
 
                     }
                     public void OnStartedWindhorn() 
                     {
                         // Valdidation //
                             #region    Should Proceed [?]
+                                if (GM == null || !GM.CanHorn()) return;
                                 if 
                                 (
                                     R_Bool_WasKilled       || // Stop If Dead //
                                     R_Bool_WasDamaged      || // Stop If Damaged //
-                                    R_Bool_IsStunned      // Stop If Afected By A Windhorn //
+                                    R_Bool_IsStunned       || // Stop If Afected By A Windhorn //
+                                    (R_Bool_IsShootOutTime && R_Bool_IsHiding) // GDD: en Accion, no si estas escondido //
                                 )
                                 return;
                             #endregion Should Proceed [?]
                         // Logic //
+                            GM.RequestHorn();
 
                     }
                 #endregion OnStarted
@@ -446,7 +596,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
             R_Bool_HasReachedLocation = true;
             R_Bool_IsHiding = false;
             R_Bool_WasDamaged = false;
-            string Str_Temp = (I_Anim_Character.GetCurrentAnimatorClipInfo(0))[0].clip.name;
+            string Str_Temp = CurrentClipName();
             R_Int_LocationIndex = (Str_Temp.Substring(Math.Max(0, Str_Temp.Length - 2))) switch 
                                     {
                                         "LL" => 0,   // Bottom Left Corner  //

@@ -96,7 +96,7 @@ public class MasterManager : BaseManager<MasterManager>
             }
             private void Update()
             {
-                OnUpdate(Time.fixedDeltaTime);
+                OnUpdate(Time.deltaTime); // Antes pasaba fixedDeltaTime en Update //
             }
             private void FixedUpdate()
             {

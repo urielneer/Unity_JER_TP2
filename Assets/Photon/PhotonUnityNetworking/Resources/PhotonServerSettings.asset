@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: PhotonServerSettings
   m_EditorClassIdentifier: 
   AppSettings:
-    AppIdRealtime: 
+    AppIdRealtime: 8531bd0f-a926-4829-a205-e2883e5a285d
     AppIdFusion: 
     AppIdChat: 
-    AppIdVoice: 
+    AppIdVoice: f109d8e1-44f1-4a21-a27b-2e2c7cb51c5e
     AppIdVideo: 
     AppVersion: 
     UseNameServer: 1
@@ -64,6 +64,15 @@ MonoBehaviour:
   - RPC_RemoveSelfFromMaster
   - RPC_SendMessageToMaster
   - RPC_SpawnCharacter
+  - RPC_ActionEvent
+  - RPC_ActionRejected
+  - RPC_HornRequest
+  - RPC_HornResolved
+  - RPC_LocationReport
+  - RPC_ReloadRequest
+  - RPC_Resync
+  - RPC_ShotClaim
+  - RPC_ShotResolved
   DisableAutoOpenWizard: 1
-  ShowSettings: 0
+  ShowSettings: 1
   DevRegionSetOnce: 0

@@ -2,41 +2,22 @@ using UnityEngine;
 using Photon.Voice.Unity;
 using Photon.Pun;
 
+// Adaptador que quedo en los prefabs Perspective / EnemyCharacter. //
+// Antes decidia si transmitir con photonView.IsMine, pero esos PhotonView son de ESCENA //
+// (los dos son del Master), asi que el cliente nunca transmitia. Ahora delega en //
+// VoiceChatController, que maneja un unico microfono local con push-to-talk. //
 public class PhotonVoiceChatService : MonoBehaviour, IVoiceChatService
 {
     [SerializeField] private Recorder _voiceRecorder;
     [SerializeField] private PhotonView _photonView;
 
-    private void Awake()
-    {
-        if (_voiceRecorder == null) _voiceRecorder = GetComponent<Recorder>();
-        if (_photonView == null) _photonView = GetComponent<PhotonView>();
-    }
-
-    private void Start()
-    {
-        // Si este prefab pertenece al jugador local, activamos su micrófono. Si es remoto, lo apagamos.
-        if (_photonView != null && _photonView.IsMine)
-        {
-            SetTransmitEnabled(true);
-        }
-        else
-        {
-            SetTransmitEnabled(false);
-        }
-    }
-
     public void SetTransmitEnabled(bool isEnabled)
     {
-        if (_voiceRecorder != null)
-        {
-            _voiceRecorder.TransmitEnabled = isEnabled;
-            Debug.Log($"[VoiceService] Transmisión de voz establecida a: {isEnabled}");
-        }
+        if (VoiceChatController.Instance != null) VoiceChatController.Instance.SetTransmitEnabled(isEnabled);
     }
 
     public bool IsTransmitting()
     {
-        return _voiceRecorder != null && _voiceRecorder.TransmitEnabled;
+        return VoiceChatController.Instance != null && VoiceChatController.Instance.IsTransmitting();
     }
 }

@@ -63,6 +63,202 @@ MonoBehaviour:
     m_Key: BotonReturn
     m_Metadata:
       m_Items: []
+  - m_Id: 990000000000
+    m_Key: ClimaDespejado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000001
+    m_Key: ClimaLluvia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000002
+    m_Key: ClimaNiebla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000003
+    m_Key: ClimaNieve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000004
+    m_Key: ClimaNublado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000005
+    m_Key: ClimaTormenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000006
+    m_Key: FinAbandonoGanaste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000007
+    m_Key: FinAbandonoPerdiste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000008
+    m_Key: FinGanaste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000009
+    m_Key: FinPerdiste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000010
+    m_Key: HudAccion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000011
+    m_Key: HudAccionUsada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000012
+    m_Key: HudAturdido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000013
+    m_Key: HudAyudaAccion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000014
+    m_Key: HudAyudaPrep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000015
+    m_Key: HudBalas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000016
+    m_Key: HudBocinaRecibida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000017
+    m_Key: HudBocinaUsada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000018
+    m_Key: HudBocinas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000019
+    m_Key: HudCargado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000020
+    m_Key: HudDesconectado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000021
+    m_Key: HudDuelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000022
+    m_Key: HudEsperando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000023
+    m_Key: HudFallaste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000024
+    m_Key: HudFin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000025
+    m_Key: HudLePegaste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000026
+    m_Key: HudPUPerdido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000027
+    m_Key: HudPURecarga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000028
+    m_Key: HudPUVida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000029
+    m_Key: HudPausa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000030
+    m_Key: HudPausaEspera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000031
+    m_Key: HudPreparacion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000032
+    m_Key: HudRecargaste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000033
+    m_Key: HudRechazado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000034
+    m_Key: HudReconectando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000035
+    m_Key: HudReconectandoIntento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000036
+    m_Key: HudRival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000037
+    m_Key: HudSeCubrio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000038
+    m_Key: HudSinBalas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000039
+    m_Key: HudStun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000040
+    m_Key: HudTeCubriste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000041
+    m_Key: HudTeGanaron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000042
+    m_Key: HudTePegaron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000043
+    m_Key: HudToastAccion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000044
+    m_Key: HudToastDuelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000045
+    m_Key: HudToastPausa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000046
+    m_Key: HudToastPrep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000047
+    m_Key: HudVida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000048
+    m_Key: HudVos
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

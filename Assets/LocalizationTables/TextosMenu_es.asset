@@ -66,6 +66,202 @@ MonoBehaviour:
     m_Localized: Volver
     m_Metadata:
       m_Items: []
+  - m_Id: 990000000000
+    m_Localized: "Despejado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000001
+    m_Localized: "Lluvia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000002
+    m_Localized: "Niebla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000003
+    m_Localized: "Nieve"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000004
+    m_Localized: "Nublado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000005
+    m_Localized: "Tormenta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000006
+    m_Localized: "{0} abandon\u00F3 el duelo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000007
+    m_Localized: "Abandonaste el duelo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000008
+    m_Localized: "Le ganaste a {0}. \u00A1El pueblo es tuyo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000009
+    m_Localized: "{0} fue m\u00E1s r\u00E1pido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000010
+    m_Localized: "\u00A1DESENFUND\u00C1!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000011
+    m_Localized: "Ya usaste tu acci\u00F3n en esta fase"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000012
+    m_Localized: "\u00A1ATURDIDO! No pod\u00E9s actuar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000013
+    m_Localized: "UNA acci\u00F3n: Click izq: disparar  \u00B7  Click der: recargar  \u00B7  Click medio: bocina"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000014
+    m_Localized: "WASD/QE: moverte (S: esconderte)  \u00B7  Click medio: bocina"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000015
+    m_Localized: "Balas {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000016
+    m_Localized: "\u00A1BOCINAZO! Quedaste aturdido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000017
+    m_Localized: "\u00A1Bocinazo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000018
+    m_Localized: "Bocina x{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000019
+    m_Localized: "Ya ten\u00E9s el tambor lleno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000020
+    m_Localized: "desconectado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000021
+    m_Localized: "\u00A1A duelo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000022
+    m_Localized: "Esperando al rival..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000023
+    m_Localized: "Fallaste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000024
+    m_Localized: "Fin del duelo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000025
+    m_Localized: "\u00A1Le diste!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000026
+    m_Localized: "El rival lo agarr\u00F3 primero"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000027
+    m_Localized: "\u00A1Recarga completa!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000028
+    m_Localized: "+1 Vida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000029
+    m_Localized: "PAUSA - {0} se desconect\u00F3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000030
+    m_Localized: "esperando {0}s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000031
+    m_Localized: "PREPARACI\u00D3N - Ronda {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000032
+    m_Localized: "Recargaste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000033
+    m_Localized: "Acci\u00F3n fuera de tiempo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000034
+    m_Localized: "Se cort\u00F3 la conexi\u00F3n...\nReconectando"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000035
+    m_Localized: "Se cort\u00F3 la conexi\u00F3n...\nReconectando (intento {0}/{1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000036
+    m_Localized: "RIVAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000037
+    m_Localized: "Se cubri\u00F3 antes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000038
+    m_Localized: "\u00A1Sin balas! Recarg\u00E1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000039
+    m_Localized: "aturdido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000040
+    m_Localized: "\u00A1Te cubriste a tiempo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000041
+    m_Localized: "\u00A1Te ganaron de mano!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000042
+    m_Localized: "\u00A1Te dieron!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000043
+    m_Localized: "\u00A1FUEGO!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000044
+    m_Localized: "\u00A1A duelo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000045
+    m_Localized: "Partida en pausa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000046
+    m_Localized: "\u00A1Movete!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000047
+    m_Localized: "Vida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000048
+    m_Localized: "VOS"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

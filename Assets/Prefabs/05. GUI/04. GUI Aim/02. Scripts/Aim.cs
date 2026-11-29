@@ -73,9 +73,11 @@ public class Aim : MonoBehaviour
                 // Return //
                     return Vec2_LocalPoint;
             }
-            public void SpawnBullet()
+            public void SpawnBullet() { SpawnBullet(PhotonNetwork.Time); }
+            public void SpawnBullet(double Dbl_ShotTime)
             {
-                MasterManager.Instance.BulletManager.SpawnBullet((new Vector3(this.transform.position.x, this.transform.position.y, 5)));
+                Bullet Ctm_Bllt_New = MasterManager.Instance.BulletManager.SpawnBullet((new Vector3(this.transform.position.x, this.transform.position.y, 5)));
+                if (Ctm_Bllt_New != null) Ctm_Bllt_New.SetShotTime(Dbl_ShotTime);
             }
         #endregion Custom Methods
     #endregion Methods

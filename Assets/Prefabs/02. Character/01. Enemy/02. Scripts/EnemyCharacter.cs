@@ -58,6 +58,13 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                     private bool R_Bool_IsStunned;
                     private bool R_Bool_IsDamaged;
                     private bool R_Bool_WasKilled;
+            // Codigos de accion para mostrar en el rival (mismos que ResetAnimBooleans) //
+                public const int ActionReload     = 3;
+                public const int ActionWindhorn   = 4;
+                public const int ActionStun       = 5;
+                public const int ActionHeal       = 6;
+                public const int ActionFullReload = 7;
+                public int LocationIndex => R_Int_LocationIndex;
         #endregion Controls 
     #endregion Variables
     #region    Methods
@@ -155,7 +162,10 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                                               (+1.00f, +0.00f) => 4,   // Bottom Right Corner //
                                               _                => 5,   // Bottom (Hide)       //
                                           };
-                    I_Anim_Character.SetInteger("Location", R_Int_LocationIndex);
+                    // Resincronizacion: si viene escondido, mostrarlo escondido //
+                        R_Bool_IsHiding = (R_Int_LocationIndex == 5);
+                        R_Bool_HasReachedLocation = true;
+                        UpdateAnimator();
                 }
                 public void ForceShootAnimation(int Int_Input)
                 {
@@ -175,7 +185,40 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                 }
             #endregion ForceUpdate-Variables
             #region    Combat
-                public void Damage()
+                // Confirmado por el Master: solo lo visual (el aviso al rival lo manda el Master) //
+                public void ShowConfirmedDamage() { Damage(false); }
+                // Animacion de una accion del rival (recarga, bocina, aturdido, power-up) //
+                public void ShowAction(int Int_Action)
+                {
+                    if (R_Bool_IsDamaged || R_Bool_WasKilled) return;
+                    // Escondido no se ven las animaciones de accion, salvo el aturdido //
+                        if (R_Bool_IsHiding && Int_Action != ActionStun) return;
+                    ResetAnimBooleans(null, Int_Action);
+                    UpdateAnimator();
+                }
+                // Seguro: si el aviso de "termino la animacion" se pierde por lag, no dejar al rival trabado //
+                private float R_Flt_BusyTimer;
+                public void Watchdog(float Flt_DT)
+                {
+                    bool Bool_Busy = R_Bool_IsDamaged || R_Bool_IsShooting || R_Bool_IsReloading || R_Bool_IsWindhorning || R_Bool_IsStunned || R_Bool_IsHealing || R_Bool_IsFullReloading;
+                    if (!Bool_Busy) { R_Flt_BusyTimer = 0f; return; }
+                    R_Flt_BusyTimer += Flt_DT;
+                    if (R_Flt_BusyTimer < DuelConfig.StunSeconds + 1f) return;
+                    R_Flt_BusyTimer = 0f;
+                    ResetAnimBooleans(true, R_Int_LocationIndex == 5 ? 0 : -1);
+                    UpdateAnimator();
+                }
+                public void ResetForNewMatch()
+                {
+                    if (I_Anim_Character != null)
+                    {
+                        I_Anim_Character.Rebind();
+                        I_Anim_Character.Update(0f);
+                    }
+                    OnStartUp();
+                }
+                public void Damage() { Damage(true); }
+                public void Damage(bool Bool_NotifyOthers)
                 {
                     // Valdidation //
                         #region    Should Proceed [?]
@@ -236,7 +279,7 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                                     )
                                 },
                             }; 
-                            GetComponent<PhotonView>().RPC(nameof(RPC_NotifyDamageUpdate),RpcTarget.Others, Hsh_Keys);
+                            if (Bool_NotifyOthers) GetComponent<PhotonView>().RPC(nameof(RPC_NotifyDamageUpdate),RpcTarget.Others, Hsh_Keys);
                         #endregion Network
                 }
             #endregion Combat
@@ -512,7 +555,8 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                     I_Anim_Character.SetBool("IsDamaged"    , R_Bool_IsDamaged);
                     I_Anim_Character.SetBool("IsShooting"   , R_Bool_IsShooting);
                     I_Anim_Character.SetBool("IsReloading"  , R_Bool_IsReloading);
-                    I_Anim_Character.SetBool("IsWindhorning", R_Bool_IsShooting);
+                    I_Anim_Character.SetBool("IsWindhorning", R_Bool_IsWindhorning); // Antes usaba IsShooting por error //
+                    I_Anim_Character.SetBool("IsStunned"    , R_Bool_IsStunned);
                     I_Anim_Character.SetInteger("Location"  , R_Int_LocationIndex);
                     I_Anim_Character.SetInteger("PowerUp"  ,  (R_Bool_IsHealing) ?
                                                                  1 :
