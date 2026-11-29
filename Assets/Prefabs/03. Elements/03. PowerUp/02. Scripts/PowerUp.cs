@@ -44,8 +44,10 @@ public class PowerUp : MonoBehaviourPunCallbacks
             {
                 #region    Movement
                     if (
-                          ((IO_Int_Direction == 0) && (I_Flt_TargetPosition < transform.position.x)) ||
-                          ((IO_Int_Direction == 1) && (I_Flt_TargetPosition > transform.position.x))
+                          !(
+                              ((transform.parent.GetComponent<PowerUpContainer>().SpawnPointLocation[0]-10 < transform.localPosition.x) &&
+                              (transform.localPosition.x < transform.parent.GetComponent<PowerUpContainer>().SpawnPointLocation[1]+10))
+                           )
                        )
                         PhotonNetwork.Destroy(gameObject);
                 #endregion Movement
@@ -54,19 +56,44 @@ public class PowerUp : MonoBehaviourPunCallbacks
         #region    Spawn Methods
             public void Spawn(object[] Obj_Data)
             {  
-                IO_Int_Direction     = (int)Obj_Data[1];
+                OnStartUp();
+                transform.SetParent((Transform) Obj_Data[5]);
+                this.transform.localScale = Vector3.one;
+                if (PhotonNetwork.IsMasterClient)
+                {   
+                    transform.localPosition = new Vector2
+                                                  (
+                                                      transform.parent.GetComponent<PowerUpContainer>().SpawnPointLocation[(int)Obj_Data[0]],
+                                                      (float)Obj_Data[1]
+                                                  );
+                    IO_Int_Direction = (int)Obj_Data[2];
+                }
+                else
+                {
+                    int Int_Temp = ((int)Obj_Data[0] == 0)?
+                                      1:
+                                      0;
+                    transform.localPosition = new Vector2
+                                                  (
+                                                      transform.parent.GetComponent<PowerUpContainer>().SpawnPointLocation[Int_Temp],
+                                                      (float)Obj_Data[1]
+                                                  );
+                    Int_Temp = ((int)Obj_Data[2] == 0)?
+                                  1:
+                                  0;
+                    IO_Int_Direction = Int_Temp;
+                }
                 IO_Int_TrueDir       = (IO_Int_Direction == 0)?
                                             -1:
                                             +1;
-                float Flt_Speed      = (float)Obj_Data[2];
-                int Int_Type         = (int)Obj_Data[3];
+                float Flt_Speed      = (float)Obj_Data[3];
+                IO_Int_PowerUpID     = (int)Obj_Data[4];
                 this.GetComponent<Rigidbody2D>().linearVelocity = new Vector2(IO_Int_TrueDir * Flt_Speed, 0);
 
                 I_Flt_TargetPosition = (IO_Int_Direction == 0)?
                                             transform.parent.GetComponent<PowerUpContainer>().SpawnPointLocation[0] :
                                             transform.parent.GetComponent<PowerUpContainer>().SpawnPointLocation[1];
-
-                OnStartUp();
+                SetAppearance(IO_Int_PowerUpID, IO_Int_TrueDir);
             }
             public void SetLifetime(float Flt_Seconds)
             {

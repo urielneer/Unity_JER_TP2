@@ -65,10 +65,8 @@ public class PowerUpContainer : MonoBehaviourPunCallbacks
                         if (Flt_Timer >= Flt_WaitTime)
                         {
                             // Variables //
-                                float Flt_SpawnPoint = (Random.Range(0,2) == 0) ?
-                                                            I_FltA1_SpawnPointLocation[0] :
-                                                            I_FltA1_SpawnPointLocation[1];
-                                int Int_Direction = (Flt_SpawnPoint == I_FltA1_SpawnPointLocation[0]) ?
+                                int Int_SpawnPointIndex = Random.Range(0,2);
+                                int Int_Direction = (Int_SpawnPointIndex == 0) ?
                                                         1:
                                                         0; 
                                 float Flt_Speed = Random.Range(MapManager.Instance.PowerUpSpeedLimits[0], MapManager.Instance.PowerUpSpeedLimits[1]);
@@ -78,41 +76,21 @@ public class PowerUpContainer : MonoBehaviourPunCallbacks
                             // Original //
                                 object[] Obj_Data = new object[] 
                                 {
-                                    (Flt_SpawnPoint == I_FltA1_SpawnPointLocation[0]) ?
-                                        I_FltA1_SpawnPointLocation[1] :
-                                        I_FltA1_SpawnPointLocation[0], 
+                                    Int_SpawnPointIndex, 
+                                    Flt_YPos,
                                     Int_Direction, 
                                     Flt_Speed,
-                                    Int_Type
+                                    Int_Type,
+                                    transform
                                 };
                                 GameObject GObj_New = PhotonNetwork.Instantiate
                                                       (
                                                           "PowerUp", 
-                                                          new Vector2
-                                                          (
-                                                          Flt_SpawnPoint,
-                                                          Flt_YPos
-                                                          ), 
+                                                          Vector2.zero, 
                                                           Quaternion.identity
                                                       );
                                 GObj_New.GetComponent<PowerUp>().Spawn(Obj_Data);   
-                                //GObj_New.GetComponent<PowerUp>().SetLifetime(Flt_Lifespan);    
-                            // Mirror //     
-                                object[] Obj_Mirror = new object[] 
-                                {
-                                    (Flt_SpawnPoint == I_FltA1_SpawnPointLocation[0]) ?
-                                        I_FltA1_SpawnPointLocation[1] :
-                                        I_FltA1_SpawnPointLocation[0], 
-                                    (Int_Direction == 0) ?
-                                        1:
-                                        0, 
-                                    Flt_Speed, 
-                                    Int_Type,
-
-                                    Flt_Lifespan,
-                                    Flt_YPos
-                                };                  
-                                GetComponent<PhotonView>().RPC(nameof(RPC_ForceMirrorSpawnToClients), RpcTarget.All, Obj_Mirror);   
+                                //GObj_New.GetComponent<PowerUp>().SetLifetime(Flt_Lifespan);  
                             // Counter //     
                                 Flt_Timer -= Flt_WaitTime;
                         }

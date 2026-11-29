@@ -167,10 +167,11 @@ public class MasterManager : BaseManager<MasterManager>
                 // Resume Base //
                     base.OnFixedUpdate(Flt_FixedDT);
                 // Start Up Sub-Managers //
-                    I_Ctm_MnMgr_MenuManager.OnFixedUpdate(Flt_FixedDT);  // 01) Manage Menus                 //
-                    I_Ctm_CMgr_CharManager.OnFixedUpdate(Flt_FixedDT);   // 03) Player Controls              //
-                    I_Ctm_GMgr_GameManager.OnFixedUpdate(Flt_FixedDT);   // 04) Assign Spawnpoints & Respawn //
-                    I_Ctm_BMgr_BulletManager.OnFixedUpdate(Flt_FixedDT); // 05) Bullet "Chooser"             //
+                    I_Ctm_MnMgr_MenuManager.OnFixedUpdate(Flt_FixedDT);  // 01) Manage Menus                   //
+                    I_Ctm_CMgr_CharManager.OnFixedUpdate(Flt_FixedDT);   // 03) Player Controls                //
+                    I_Ctm_GMgr_GameManager.OnFixedUpdate(Flt_FixedDT);   // 04) Assign Spawnpoints & Respawn   //
+                    I_Ctm_BMgr_BulletManager.OnFixedUpdate(Flt_FixedDT); // 05) Bullet "Chooser"               //
+                    I_Ctm_MpMgr_MapManager.OnFixedUpdate(Flt_FixedDT);   // 06) Spawn, Move & Destroy PowerUps //
             }
         #endregion Override Methods
         #region    Custom Methods
