@@ -64,6 +64,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     public bool IsDamaged => O_Bool_IsDamaged;
                     private bool R_Bool_IsWindhorning;
                     private bool R_Bool_IsFullReloading;
+                    private bool R_Bool_AreActionsBlocked;
 
             [Header(" State Settings")]
                 // Runtime //
@@ -152,6 +153,8 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                     O_Bool_IsDamaged = false;
                     O_Bool_IsStunned = false;
                     R_Bool_WasKilled = false;
+
+                    R_Bool_AreActionsBlocked = false;
                 // Children StartUp //
                     I_Aim_Own.OnStartUp();
             }
@@ -215,6 +218,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                         }; 
                         I_Image_Position.sprite = I_SpriteA1_PositionIndicators[O_Int_LocationIndex];
                         GetComponent<PhotonView>().RPC(nameof(RPC_NotifyMovementStart),RpcTarget.Others, Hsh_Keys);
+        Debug.Log("ASDASD");
                 }
             #endregion Position
             #region    Bool-Resseters
@@ -226,7 +230,10 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                 {
                     ResetAnimBooleans(null, -1); // -1: None / 0: IsHidden? / 1: IsDamaged? / 2: IsShooting? / 3: IsReloading? / 4: IsWindhorning? / 5: IsStunned? / 6: Healing PU / 7: FullReload PU //
                     ForciblyResetLocation();
-                    Debug.Log("C");
+                }
+                public void ResetActionBlock()
+                {
+                    R_Bool_AreActionsBlocked = false;
                 }
             #endregion Bool-Resseters
             #region    Network Methods
@@ -488,6 +495,11 @@ R_Bool_IsShooting     + " || // Stop If Shooting //\n"+
                         #region    Should Proceed [?]
                             if 
                             (
+                                R_Bool_AreActionsBlocked
+                            )
+                            return;
+                            if 
+                            (
                                 !MasterManager.Instance.BulletManager.IsShootOutTime || // Stop If Outside Of Shootout Time //
                                 R_Bool_IsHiding        || // Stop If Hiding //
                                 R_Bool_WasKilled       || // Stop If Dead //
@@ -501,6 +513,7 @@ R_Bool_IsShooting     + " || // Stop If Shooting //\n"+
                             return;
                         #endregion Should Proceed [?] 
                     // Logic //
+                        R_Bool_AreActionsBlocked = true;
                         // Animation //
                             ResetAnimBooleans(true, 2); // -1: None / 0: IsHidden? / 1: IsDamaged? / 2: IsShooting? / 3: IsReloading? / 4: IsWindhorning? / 5: IsStunned? / 6: Healing PU / 7: FullReload PU //
                             ForciblyResetLocation();
@@ -532,6 +545,11 @@ R_Bool_IsShooting     + " || // Stop If Shooting //\n"+
                         #region    Should Proceed [?]
                             if 
                             (
+                                R_Bool_AreActionsBlocked
+                            )
+                            return;
+                            if 
+                            (
                                 !MasterManager.Instance.BulletManager.IsShootOutTime || // Stop If Outside Of Shootout Time //
                                 R_Bool_WasKilled       || // Stop If Dead //
                                 O_Bool_IsDamaged       || // Stop If Damaged //
@@ -542,6 +560,7 @@ R_Bool_IsShooting     + " || // Stop If Shooting //\n"+
                             return;
                         #endregion Should Proceed [?]
                     //  Logic //
+                        R_Bool_AreActionsBlocked = true;
                         // Animation //
                             ResetAnimBooleans(true, 3); // -1: None / 0: IsHidden? / 1: IsDamaged? / 2: IsShooting? / 3: IsReloading? / 4: IsWindhorning? / 5: IsStunned? / 6: Healing PU / 7: FullReload PU //
                             ForciblyResetLocation();

@@ -99,6 +99,8 @@ public class BulletManager : BaseManager<BulletManager>
             public void ShootOutUpdate(bool Bool_Input)
             { 
                 R_Bool_IsShootOutTime = Bool_Input;
+                if (Bool_Input == false)
+                    ((PlayerCharacter)(MasterManager.Instance.CharacterManager.OwnPlayer)).ResetActionBlock();
             }
             public void SpawnBullet(Vector3 Vec3_Pos)
             {
