@@ -7,6 +7,7 @@ using static CustomExtension.ArrayExtensions;
 
 #region    "using" Script Clarification
     using Hashtable = ExitGames.Client.Photon.Hashtable;
+using System.IO;
 #endregion "using" Script Clarification
 #region    Enums
 #endregion Enums
@@ -32,6 +33,13 @@ public class CharacterManager : BaseManager<CharacterManager>
             public float[] AnimationSpeed => IO_FltA1_AnimationSpeed;
         [Space(10)]
         [Header(" Manager Settings")]
+            string I_Str_Name = "TEST";
+            public string Str_Name => I_Str_Name;
+            [SerializeField] Color[] _colors;
+            Color[] I_ClrA1_Colors;
+            public Color[] Colors => I_ClrA1_Colors;
+            int[] R_IntA1_ColorIndex = { 0, 1 };
+            public int[] ColorIndex => R_IntA1_ColorIndex;
             [SerializeField] private float _shootCooldown;
             float IO_Flt_ShootCooldown;
             public float ShootCooldown => IO_Flt_ShootCooldown;
@@ -61,6 +69,7 @@ public class CharacterManager : BaseManager<CharacterManager>
 
                     IO_Ctm_BP_OwnPlayer = _ownPlayer;
                     IO_Ctm_BP_EnemyPlayer = _enemyPlayer;
+                    I_ClrA1_Colors = _colors;
             }
         #endregion Unity Methods
         #region    Override Methods
@@ -76,6 +85,10 @@ public class CharacterManager : BaseManager<CharacterManager>
                     switch (SceneManager.GetActiveScene().buildIndex) 
                     {
                         case 0:
+                            if (PhotonNetwork.IsMasterClient)
+                                ColorUpdate(0);
+                            else
+                                ColorUpdate(1);
                         break;
                         case 1: // Level //
                             ((PlayerCharacter)  IO_Ctm_BP_OwnPlayer).OnStartUp();
@@ -120,6 +133,16 @@ public class CharacterManager : BaseManager<CharacterManager>
             }
         #endregion Override Methods
         #region    Custom Methods
+            public void NameUpdate(string Str_Name)
+            {
+                I_Str_Name = Str_Name;
+                PhotonNetwork.LocalPlayer.NickName = Str_Name;
+            }
+            public void ColorUpdate(int Int_Index)
+            {
+                R_IntA1_ColorIndex[0] = Int_Index;
+                GetComponent<PhotonView>().RPC(nameof(RPC_CharacterColor), RpcTarget.Others, Int_Index); 
+            }
             public void LiveOpsRequest(float Flt_MaxHealth, float Flt_HealthRegen, float Flt_Damage, float Flt_MaxWindhorn, float Flt_WindhornRegen, float Flt_WindhornSpoil, float Flt_WindhornDelay, float[] FltA1_AnimationSpeed)
             {
                 IO_Flt_MaxHealth = Flt_MaxHealth;
@@ -201,6 +224,12 @@ public class CharacterManager : BaseManager<CharacterManager>
             #endregion Hastable  
             #region    RPC
                 #region    Regular
+                    [PunRPC]
+                    private void RPC_CharacterColor(int Int_Input)
+                    {
+                        R_IntA1_ColorIndex[1] = Int_Input;
+                        ((EnemyCharacter) EnemyPlayer).ChangeColor(Int_Input);
+                    }
                     public void UpdateAllCharacterManagers(Hashtable Hsh_Input)
                     {
                         GetComponent<PhotonView>().RPC(nameof(RPC_SpawnCharacter), RpcTarget.All, Hsh_Input); 

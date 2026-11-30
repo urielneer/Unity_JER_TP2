@@ -16,6 +16,8 @@ public class EnemyCharacter : BasePlayer, IPunObservable
             [Header(" Character Settings")]
                     [SerializeField] Animator _animator;
                     private Animator I_Anim_Character;
+                    [SerializeField] Image _color;
+                    private Image I_Img_color;
             [Space(10)]
             [Header(" Movement Settings")]
                 // Input //
@@ -124,6 +126,9 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                     R_Bool_IsStunned = false;
                     R_Bool_WasKilled = false;
 
+                    
+                    I_Img_color = _color;
+
             }
             #pragma warning disable CS1998
             public async override void OnUpdate(float Flt_DT)
@@ -146,6 +151,10 @@ public class EnemyCharacter : BasePlayer, IPunObservable
             }
         #endregion Override Methods
         #region    Custom Methods
+            public void ChangeColor(int Int_Index)
+            {
+                I_Img_color.tintColor = (MasterManager.Instance.CharacterManager.Colors[Int_Index]);
+            }
             #region    Network Methods
                 #region    Send Notification
                     [PunRPC]

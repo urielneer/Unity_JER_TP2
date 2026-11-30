@@ -459,6 +459,16 @@ MonoBehaviour:
   - {r: 0, g: 0, b: 0, a: 0}
   _label: {fileID: 3589925696309727776}
   _button: {fileID: 5952292114577243393}
+  _colors:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0.4716981, g: 0.46502313, b: 0.46502313, a: 1}
+  - {r: 1, g: 0.25, b: 0.25, a: 1}
+  - {r: 0.25, g: 1, b: 0.25, a: 1}
+  - {r: 0.25, g: 0.25, b: 1, a: 1}
+  - {r: 1, g: 0.25, b: 1, a: 1}
+  - {r: 0.25, g: 1, b: 1, a: 1}
+  - {r: 1, g: 1, b: 0.25, a: 1}
+  I_ClrA1_Colors: {r: 0, g: 0, b: 0, a: 0}
 --- !u!1001 &8611613276328478418
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -487,7 +497,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3265377886693831760, guid: 747e30e0ac82b8d4189b43b5a4325778, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 4278190080
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3265377886693831760, guid: 747e30e0ac82b8d4189b43b5a4325778, type: 3}
       propertyPath: m_HorizontalAlignment

@@ -83,6 +83,9 @@ MonoBehaviour:
   - RPC_NotifyFullReloadStart
   - RPC_ForceMirrorSpawnToClients
   - RPC_RequestDestroy
+  - RPC_AlertActionToMaster
+  - RPC_SynchronizeSwitch
+  - RPC_SynchronizeTimer
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 0

@@ -80,10 +80,11 @@ public class MenuTypeWaitingRoom : BaseMenuType
                 }
                 public void JoinRoom(RoomInfo PUNRI_Room = null)
                 {
-    string Str_TempName = "Player " + PhotonNetwork.LocalPlayer.UserId.Substring(0, 5); // DELETEMELATER //
-    PhotonNetwork.LocalPlayer.NickName = Str_TempName;                                  // DELETEMELATER //
+        //string Str_TempName = "Player " + PhotonNetwork.LocalPlayer.UserId.Substring(0, 5); // DELETEMELATER //
+        //PhotonNetwork.LocalPlayer.NickName = Str_TempName;                                  // DELETEMELATER //
+                    string Str_TempName = PhotonNetwork.LocalPlayer.NickName;
                     // Variables //
-                        // Current Room is the default //
+                    // Current Room is the default //
                             if (PUNRI_Room == null) PUNRI_Room = PhotonNetwork.CurrentRoom;
                         // Update //
                             Str_TempName = PhotonNetwork.LocalPlayer.NickName;
@@ -117,8 +118,6 @@ public class MenuTypeWaitingRoom : BaseMenuType
                     if (Plyr.NickName == Str_Name)
                     {
                         GetComponent<PhotonView>().RPC(nameof(RPC_ForceUpdateVigilantNumber),RpcTarget.All, Plyr.ActorNumber);
-                        // Room Property - Fuente de verdad del rol (sobrevive cambio de escena y menus inactivos) //
-                            PhotonNetwork.CurrentRoom.SetCustomProperties(new ExitGames.Client.Photon.Hashtable { { "VigilantActor", Plyr.ActorNumber } });
                     }
                 }
                 GetComponent<PhotonView>().RPC(nameof(RPC_ForceUpdateListToEveryone),RpcTarget.All, new object[] { R_Str_A1_PlayerNames });
