@@ -83,7 +83,7 @@ public class ShootTimer : MonoBehaviour
                                     Flt_Timer -= 1;
                                     Flt_TrueTimer--;
                                 // Actions //
-                                    GetComponent<PhotonView>().RPC(nameof(RPC_AlertWinnerToAll),RpcTarget.All, 
+                                    GetComponent<PhotonView>().RPC(nameof(RPC_AlertWinnerToAll),RpcTarget.MasterClient, 
                                                                                                                 ((HshA1_Action[0].Count == 0) && (HshA1_Action[1].Count == 0)) ? 
                                                                                                                     0 :                 // TIE //
                                                                                                                     ((HshA1_Action[0].Count != 0) && (HshA1_Action[1].Count == 0)) ?
@@ -96,6 +96,18 @@ public class ShootTimer : MonoBehaviour
                                                                                                                                     1 : // MASTER //
                                                                                                                                     2   // CLIENT //
                                                                                                              );
+                int intt = ((HshA1_Action[0].Count == 0) && (HshA1_Action[1].Count == 0)) ?
+                                                                                                0 :                 // TIE //
+                                                                                                ((HshA1_Action[0].Count != 0) && (HshA1_Action[1].Count == 0)) ?
+                                                                                                    1 :             // MASTER //
+                                                                                                    ((HshA1_Action[0].Count == 0) && (HshA1_Action[1].Count != 0)) ?
+                                                                                                        2 :         // CLIENT //
+                                                                                                        ((double)HshA1_Action[0][Time_KEY] == (double)HshA1_Action[1][Time_KEY]) ?
+                                                                                                            0 :     // TIE //
+                                                                                                            ((double)HshA1_Action[0][Time_KEY] < (double)HshA1_Action[1][Time_KEY]) ?
+                                                                                                                1 : // MASTER //
+                                                                                                                2;   // CLIENT //
+                                    Debug.Log("EEE: "+ intt);
                             }
                             if (Flt_TrueTimer <= 0)
                             {
@@ -123,7 +135,8 @@ public class ShootTimer : MonoBehaviour
                 if (Int_ID == PhotonNetwork.LocalPlayer.ActorNumber) // MASTER //
                 { if (HshA1_Action[0].Count == 0) HshA1_Action[0] = Hsh_Input; }
                 else                                                 // CLIENT //
-                { if (HshA1_Action[1].Count == 0) HshA1_Action[1] = Hsh_Input; }                            
+                { if (HshA1_Action[1].Count == 0) HshA1_Action[1] = Hsh_Input; }  
+                Debug.Log("DDD");
             }
             [PunRPC]
             private void RPC_AlertWinnerToAll(int Int_ID)
@@ -132,16 +145,19 @@ public class ShootTimer : MonoBehaviour
                     HshA1_Action = new Hashtable[]{new Hashtable(), new Hashtable()};
                 switch (Int_ID)
                 {
-                    case 0: 
-                    return;
+                    case 0:
+                Debug.Log("AAA");
+                    break;
                     case 1:
-                        if (PhotonNetwork.IsMasterClient)
+                Debug.Log("BBB");
+                if (PhotonNetwork.IsMasterClient)
                             GetComponent<PhotonView>().RPC(nameof(EnemyCharacter.RPC_Damage), RpcTarget.MasterClient);
-                    return;
+                    break;
                     case 2:
-                        if (!PhotonNetwork.IsMasterClient)
+                Debug.Log("CCC");
+                if (!PhotonNetwork.IsMasterClient)
                             GetComponent<PhotonView>().RPC(nameof(EnemyCharacter.RPC_Damage), RpcTarget.Others);
-                    return;
+                    break;
                 }
             }
             [PunRPC]
