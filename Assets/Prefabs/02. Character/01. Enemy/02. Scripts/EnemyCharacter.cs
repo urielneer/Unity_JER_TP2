@@ -302,8 +302,7 @@ public class EnemyCharacter : BasePlayer, IPunObservable
                         ResetAnimBooleans(null, 6); // -1: None / 0: IsHidden? / 1: IsDamaged? / 2: IsShooting? / 3: IsReloading? / 4: IsWindhorning? / 5: IsStunned? / 6: Healing PU / 7: FullReload PU //
                         UpdateAnimator();
                 }
-                [PunRPC]
-                public void RPC_Damage()
+                public void Damage()
                 {
                     // Valdidation //
                         #region    Should Proceed [?]

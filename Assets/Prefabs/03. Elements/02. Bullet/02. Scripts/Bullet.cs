@@ -124,8 +124,8 @@ public class Bullet : MonoBehaviour
                         else
                         if (R_GObj_Target.transform.parent.gameObject.TryGetComponent<EnemyCharacter>(out EnemyCharacter EChar_Target))
                         {
-//                       EChar_Target.Damage();
-
+                            EChar_Target.Damage();
+/*
                             Hashtable Hsh_Keys = new Hashtable
                             {
                                 { UserID_KEY, PhotonNetwork.LocalPlayer.ActorNumber        },
@@ -133,6 +133,7 @@ public class Bullet : MonoBehaviour
                                 { Ticks_KEY , (long) DateTime.UtcNow.Ticks                 }
                             };
                             MasterManager.Instance.BulletManager.Timer.GetComponent<PhotonView>().RPC(nameof(ShootTimer.RPC_AlertActionToMaster), RpcTarget.MasterClient, Hsh_Keys);
+*/
                         }
                     }
                     else
