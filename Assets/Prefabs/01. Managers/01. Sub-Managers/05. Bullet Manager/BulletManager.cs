@@ -18,6 +18,7 @@ public class BulletManager : BaseManager<BulletManager>
             public float ShootoutWait => IO_Flt_ShootoutWait;
             [SerializeField] ShootTimer _timer;
             ShootTimer I_ST_Timer;
+            public ShootTimer Timer => I_ST_Timer;
             private bool R_Bool_IsShootOutTime;
             public bool IsShootOutTime => R_Bool_IsShootOutTime;
     [Header(" Manager Settings")]

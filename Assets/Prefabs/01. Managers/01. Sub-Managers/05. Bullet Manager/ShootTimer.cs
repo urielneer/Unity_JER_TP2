@@ -9,8 +9,10 @@ using System.Linq;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-#region    ...
-#endregion ...
+
+#region    "using" Script Clarification
+    using Hashtable = ExitGames.Client.Photon.Hashtable;
+#endregion "using" Script Clarification
 
 public class ShootTimer : MonoBehaviour
 {
@@ -18,6 +20,8 @@ public class ShootTimer : MonoBehaviour
         #region    Menu
             [Header(" Timer Settings")]
                 private float Flt_Timer;
+                private float Flt_ElapsedTimer;
+                private float Flt_CurrenSeconds;
                 private float Flt_TrueTimer;
                 private bool Bool_ShootoutTime;
                 [Space(10)]
@@ -28,6 +32,11 @@ public class ShootTimer : MonoBehaviour
                 private UnityEngine.UI.Image I_Image_Background;
                 [SerializeField] private Sprite[] _backgrounds;
                 private Sprite[] I_SpriteA1_Backgrounds;
+                string Time_KEY = "Time_KEY";
+                string Ticks_KEY = "Ticks_KEY";
+                string UserID_KEY = "UserID_KEY";
+                string ActionIndex_KEY = "ActionIndex_KEY";
+                Hashtable[] HshA1_Action = {new Hashtable(), new Hashtable()}; // Master / Client //
         #endregion Menu
         #region    Manager-To-Manager Data
         #endregion Manager-To-Manager Data
@@ -55,42 +64,86 @@ public class ShootTimer : MonoBehaviour
                                         MasterManager.Instance.BulletManager.RelocationWait :
                                         MasterManager.Instance.BulletManager.ShootoutWait;
                     Flt_Timer = 0;
-
+                    Flt_ElapsedTimer = 0;
+                    Flt_CurrenSeconds = 0;
                     I_BML_Timer.Overwrite(Flt_TrueTimer.ToString("000"));
             }
             #pragma warning disable CS1998
             public async void OnFixedUpdate(float Flt_FixedDT)
             #pragma warning restore CS1998
             {
-                if (PhotonNetwork.IsMasterClient)
-                { 
-                    // Timer //
-                        Flt_Timer += Flt_FixedDT;
-                    // Switch //
-                        if (Flt_Timer >= 1)
-                        {   
-                            Flt_Timer -= 1;
-                            Flt_TrueTimer--;
-                        }
-                        if (Flt_TrueTimer <= 0)
-                        {
-                            // Switch // 
-                                Bool_ShootoutTime = !Bool_ShootoutTime;
-                                MasterManager.Instance.BulletManager.ShootOutUpdate(Bool_ShootoutTime);
-                                I_Image_Background.sprite = I_SpriteA1_Backgrounds[(!Bool_ShootoutTime) ? 0 : 1];
-                            // Counter //     
-                                Flt_TrueTimer = (!Bool_ShootoutTime) ?
-                                                    MasterManager.Instance.BulletManager.RelocationWait :
-                                                    MasterManager.Instance.BulletManager.ShootoutWait;
-                                Flt_Timer = 0;
-                                GetComponent<PhotonView>().RPC(nameof(RPC_SynchronizeSwitch), RpcTarget.Others, Bool_ShootoutTime);
-                        }
-                    GetComponent<PhotonView>().RPC(nameof(RPC_SynchronizeTimer), RpcTarget.Others, Flt_TrueTimer);
-                    I_BML_Timer.Overwrite(Flt_TrueTimer.ToString("000"));
-                }
+                // Switch //
+                    if (PhotonNetwork.IsMasterClient)
+                    { 
+                        // Timer //
+                            Flt_Timer += Flt_FixedDT;
+                        // Switch //
+                            if (Flt_Timer >= 1)
+                            {   
+                                    Flt_Timer -= 1;
+                                    Flt_TrueTimer--;
+                                // Actions //
+                                    GetComponent<PhotonView>().RPC(nameof(RPC_AlertWinnerToAll),RpcTarget.All, 
+                                                                                                                ((HshA1_Action[0].Count == 0) && (HshA1_Action[1].Count == 0)) ? 
+                                                                                                                    0 :                 // TIE //
+                                                                                                                    ((HshA1_Action[0].Count != 0) && (HshA1_Action[1].Count == 0)) ?
+                                                                                                                        1 :             // MASTER //
+                                                                                                                        ((HshA1_Action[0].Count == 0) && (HshA1_Action[1].Count != 0)) ?
+                                                                                                                            2 :         // CLIENT //
+                                                                                                                            ((double)HshA1_Action[0][Time_KEY] == (double)HshA1_Action[1][Time_KEY]) ?
+                                                                                                                                0 :     // TIE //
+                                                                                                                                ((double)HshA1_Action[0][Time_KEY] < (double)HshA1_Action[1][Time_KEY]) ?
+                                                                                                                                    1 : // MASTER //
+                                                                                                                                    2   // CLIENT //
+                                                                                                             );
+                            }
+                            if (Flt_TrueTimer <= 0)
+                            {
+                                // Switch // 
+                                    Bool_ShootoutTime = !Bool_ShootoutTime;
+                                    MasterManager.Instance.BulletManager.ShootOutUpdate(Bool_ShootoutTime);
+                                    I_Image_Background.sprite = I_SpriteA1_Backgrounds[(!Bool_ShootoutTime) ? 0 : 1];
+                                // Counter //     
+                                    Flt_TrueTimer = (!Bool_ShootoutTime) ?
+                                                        MasterManager.Instance.BulletManager.RelocationWait :
+                                                        MasterManager.Instance.BulletManager.ShootoutWait;
+                                    Flt_Timer = 0;
+                                    GetComponent<PhotonView>().RPC(nameof(RPC_SynchronizeSwitch), RpcTarget.Others, Bool_ShootoutTime);
+                            }
+                        GetComponent<PhotonView>().RPC(nameof(RPC_SynchronizeTimer), RpcTarget.Others, Flt_TrueTimer);
+                        I_BML_Timer.Overwrite(Flt_TrueTimer.ToString("000"));
+                    }
             }
         #endregion Override Methods
         #region    PUN 
+            [PunRPC]
+            public void RPC_AlertActionToMaster(Hashtable Hsh_Input)
+            {
+                int Int_ID = (int) Hsh_Input[UserID_KEY];
+                if (Int_ID == PhotonNetwork.LocalPlayer.ActorNumber) // MASTER //
+                { if (HshA1_Action[0].Count == 0) HshA1_Action[0] = Hsh_Input; }
+                else                                                 // CLIENT //
+                { if (HshA1_Action[1].Count == 0) HshA1_Action[1] = Hsh_Input; }                            
+            }
+            [PunRPC]
+            private void RPC_AlertWinnerToAll(int Int_ID)
+            {
+                if (PhotonNetwork.IsMasterClient)
+                    HshA1_Action = new Hashtable[]{new Hashtable(), new Hashtable()};
+                switch (Int_ID)
+                {
+                    case 0: 
+                    return;
+                    case 1:
+                        if (PhotonNetwork.IsMasterClient)
+                            GetComponent<PhotonView>().RPC(nameof(EnemyCharacter.RPC_Damage), RpcTarget.MasterClient);
+                    return;
+                    case 2:
+                        if (!PhotonNetwork.IsMasterClient)
+                            GetComponent<PhotonView>().RPC(nameof(EnemyCharacter.RPC_Damage), RpcTarget.Others);
+                    return;
+                }
+            }
             [PunRPC]
             public void RPC_SynchronizeTimer(float Flt_Input)
             {

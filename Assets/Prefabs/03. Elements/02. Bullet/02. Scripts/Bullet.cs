@@ -1,10 +1,18 @@
+using Photon.Pun;
+using System;
 using Unity.VisualScripting;
 using UnityEngine;
-using Photon.Pun;
 
+#region    "using" Script Clarification
+using Hashtable = ExitGames.Client.Photon.Hashtable;
+#endregion "using" Script Clarification
 public class Bullet : MonoBehaviour
 {
     #region    Variables
+                string Time_KEY = "Time_KEY";
+                string Ticks_KEY = "Ticks_KEY";
+                string UserID_KEY = "UserID_KEY";
+                string ActionIndex_KEY = "ActionIndex_KEY";
         [Header(" Bullet Details")]
             bool R_Bool_WassShotVerified = false; 
             [SerializeField] private float _radius;
@@ -116,12 +124,20 @@ public class Bullet : MonoBehaviour
                         else
                         if (R_GObj_Target.transform.parent.gameObject.TryGetComponent<EnemyCharacter>(out EnemyCharacter EChar_Target))
                         {
-/*?*/                       EChar_Target.Damage();
+//                       EChar_Target.Damage();
+
+                            Hashtable Hsh_Keys = new Hashtable
+                            {
+                                { UserID_KEY, PhotonNetwork.LocalPlayer.ActorNumber        },
+                                { Time_KEY  , (double) PhotonNetwork.Time                  },
+                                { Ticks_KEY , (long) DateTime.UtcNow.Ticks                 }
+                            };
+                            MasterManager.Instance.BulletManager.Timer.GetComponent<PhotonView>().RPC(nameof(ShootTimer.RPC_AlertActionToMaster), RpcTarget.MasterClient, Hsh_Keys);
                         }
                     }
                     else
                     {
-Debug.Log("ObstacleShot");
+                        Debug.Log("ObstacleShot");
                     }
             }
             public void ImpactOver()

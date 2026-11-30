@@ -15,6 +15,10 @@ public class PlayerCharacter : BasePlayer, IPunObservable
 {
     #region    Variables
         #region    Controls 
+                string Time_KEY = "Time_KEY";
+                string Ticks_KEY = "Ticks_KEY";
+                string UserID_KEY = "UserID_KEY";
+                string ActionIndex_KEY = "ActionIndex_KEY";
             [Header(" Character Settings")]
                 [SerializeField] private Animator _animator;
                 private Animator I_Anim_Character;
@@ -218,7 +222,6 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                         }; 
                         I_Image_Position.sprite = I_SpriteA1_PositionIndicators[O_Int_LocationIndex];
                         GetComponent<PhotonView>().RPC(nameof(RPC_NotifyMovementStart),RpcTarget.Others, Hsh_Keys);
-        Debug.Log("ASDASD");
                 }
             #endregion Position
             #region    Bool-Resseters
@@ -323,7 +326,7 @@ public class PlayerCharacter : BasePlayer, IPunObservable
                                 R_Vec2_StashedLocation = new Vector2();
                                 ForceRepositioning(Int_Input);
                             // Overwrite Values //
-                                R_Bool_IsHiding = false; // ???? //
+                                R_Bool_IsHiding = false;
                             // Animator //
                                 UpdateAnimator();
                         }
@@ -514,19 +517,20 @@ R_Bool_IsShooting     + " || // Stop If Shooting //\n"+
                         #endregion Should Proceed [?] 
                     // Logic //
                         R_Bool_AreActionsBlocked = true;
-                        // Animation //
-                            ResetAnimBooleans(true, 2); // -1: None / 0: IsHidden? / 1: IsDamaged? / 2: IsShooting? / 3: IsReloading? / 4: IsWindhorning? / 5: IsStunned? / 6: Healing PU / 7: FullReload PU //
-                            ForciblyResetLocation();
-                            UpdateAnimator();
-                        // Spawn Bullet //
-                            I_Aim_Own.SpawnBullet();
-                            O_Bool_CanShoot = false;
-                        // Reduce Bullets //
-                            I_Int_BulletCount--;
-                            I_Image_Cillinder.sprite = I_SpriteA1_Bullets[I_Int_BulletCount];
-                        // Trigger Mirror Animation //
-                            GetComponent<PhotonView>().RPC(nameof(RPC_NotifyShootStart),RpcTarget.Others, O_Int_LocationIndex);
+                    // Animation //
+                        ResetAnimBooleans(true, 2); // -1: None / 0: IsHidden? / 1: IsDamaged? / 2: IsShooting? / 3: IsReloading? / 4: IsWindhorning? / 5: IsStunned? / 6: Healing PU / 7: FullReload PU //
+                        ForciblyResetLocation();
+                        UpdateAnimator();
+                    // Spawn Bullet //
+                        I_Aim_Own.SpawnBullet();
+                        O_Bool_CanShoot = false;
+                    // Reduce Bullets //
+                        I_Int_BulletCount--;
+                        I_Image_Cillinder.sprite = I_SpriteA1_Bullets[I_Int_BulletCount];
+                    // Trigger Mirror Animation //
+                        GetComponent<PhotonView>().RPC(nameof(RPC_NotifyShootStart),RpcTarget.Others, O_Int_LocationIndex);
                 }
+                
                 public void OnStartedReloading() 
                 {
 Debug.Log
@@ -561,13 +565,12 @@ R_Bool_IsShooting     + " || // Stop If Shooting //\n"+
                         #endregion Should Proceed [?]
                     //  Logic //
                         R_Bool_AreActionsBlocked = true;
-                        // Animation //
-                            ResetAnimBooleans(true, 3); // -1: None / 0: IsHidden? / 1: IsDamaged? / 2: IsShooting? / 3: IsReloading? / 4: IsWindhorning? / 5: IsStunned? / 6: Healing PU / 7: FullReload PU //
-                            ForciblyResetLocation();
-                            UpdateAnimator();
-                        // Trigger Mirror Animation //
-                            GetComponent<PhotonView>().RPC(nameof(RPC_NotifyReloadStart),RpcTarget.Others, O_Int_LocationIndex);
-
+                    // Animation //
+                        ResetAnimBooleans(true, 3); // -1: None / 0: IsHidden? / 1: IsDamaged? / 2: IsShooting? / 3: IsReloading? / 4: IsWindhorning? / 5: IsStunned? / 6: Healing PU / 7: FullReload PU //
+                        ForciblyResetLocation();
+                        UpdateAnimator();
+                    // Trigger Mirror Animation //
+                        GetComponent<PhotonView>().RPC(nameof(RPC_NotifyReloadStart),RpcTarget.Others, O_Int_LocationIndex);
                 }
                 public void OnStartedWindhorn() 
                 {
