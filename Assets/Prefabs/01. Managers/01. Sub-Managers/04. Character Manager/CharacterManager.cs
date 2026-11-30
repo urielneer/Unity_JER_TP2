@@ -35,7 +35,7 @@ public class CharacterManager : BaseManager<CharacterManager>
         [Header(" Manager Settings")]
             string I_Str_Name = "TEST";
             public string Str_Name => I_Str_Name;
-            [SerializeField] Color[] _colors;
+            [SerializeField] Color[] _colors = {Color.red, Color.blue};
             Color[] I_ClrA1_Colors;
             public Color[] Colors => I_ClrA1_Colors;
             int[] R_IntA1_ColorIndex = { 0, 1 };

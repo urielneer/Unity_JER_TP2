@@ -15,10 +15,6 @@ public class MenuListElementPlayer : BaseMenuListElement
             protected static Button I_Btn_Button;
             public Button Button => I_Btn_Button;
             protected static string I_str_Value;
-        [Space(10)]
-        [Header("Room List Element Settings")]
-            [SerializeField] Color[] _colors;
-            Color[] I_ClrA1_Colors;
     #endregion Variables
     #region    Methods
         #region    Unity Methods
@@ -27,7 +23,6 @@ public class MenuListElementPlayer : BaseMenuListElement
                 // Variables //
                     I_BML_Element = _label;
                     I_Btn_Button = _button;
-                    I_ClrA1_Colors = _colors;
                 // Resume Base //
                     base.Awake();
             }
@@ -46,7 +41,8 @@ public class MenuListElementPlayer : BaseMenuListElement
                     base.SetUp(GObj_Master, Obj_Element);
                 // Appearance //
                     MasterContainer.AddNewElement(I_BML_Element);
-                Button.image.color = (CharacterManager.Instance.Colors[CharacterManager.Instance.ColorIndex[0]]);
+                if (CharacterManager.Instance != null)
+                    Button.image.color = (CharacterManager.Instance.Colors[CharacterManager.Instance.ColorIndex[0]]);
                 return this;
             }
             public override void SetMasterContainer(GameObject GObj_Master) 
@@ -66,7 +62,8 @@ public class MenuListElementPlayer : BaseMenuListElement
                 // Redraw //
                     I_BML_Element.RedrawElement();
                     I_BML_Element.SetColor(I_Clr_A1_Font[0], I_Clr_A1_Font[1]);
-                Button.image.color = (CharacterManager.Instance.Colors[CharacterManager.Instance.ColorIndex[0]]);
+                if (CharacterManager.Instance != null)
+                    Button.image.color = (CharacterManager.Instance.Colors[CharacterManager.Instance.ColorIndex[0]]);
             }
             public override void Overwrite(string Str_Input)
             {
@@ -104,8 +101,9 @@ public class MenuListElementPlayer : BaseMenuListElement
                     CharacterManager.Instance.ColorUpdate(CharacterManager.Instance.ColorIndex[0]+2);
                 else
                     CharacterManager.Instance.ColorUpdate(CharacterManager.Instance.ColorIndex[0]+1);
-
-                Button.image.color = (CharacterManager.Instance.Colors[CharacterManager.Instance.ColorIndex[0]]);
+                
+                if (CharacterManager.Instance != null)
+                    Button.image.color = (CharacterManager.Instance.Colors[CharacterManager.Instance.ColorIndex[0]]);
             }
         #endregion Custom Methods
     #endregion Methods
