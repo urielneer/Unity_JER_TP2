@@ -306,6 +306,18 @@ MonoBehaviour:
     m_Localized: "Clima no disponible"
     m_Metadata:
       m_Items: []
+  - m_Id: 990000000170
+    m_Localized: "Día"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000171
+    m_Localized: "Noche"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000172
+    m_Localized: "Ciudad"
+    m_Metadata:
+      m_Items: []
   - m_Id: 990000000140
     m_Localized: "Volviendo a la sala en {0}..."
     m_Metadata:

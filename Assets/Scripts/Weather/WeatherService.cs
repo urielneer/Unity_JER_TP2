@@ -14,16 +14,43 @@ using Hashtable = ExitGames.Client.Photon.Hashtable;
 //  - Si la API falla o no hay internet: se usa "despejado" y el juego sigue igual.             //
 //  - El componente Climate (en el HUD) lee las properties y tiñe la escena.                    //
 //  - Se puede apagar desde Live-Ops con "weather_enabled".                                     //
+//  - DOS CIUDADES: Buenos Aires y Tokio (12 h de diferencia: cuando aca es de dia, alla es    //
+//    de noche). Cualquier jugador cambia la ciudad con el boton de abajo a la derecha; la      //
+//    eleccion se guarda en la sala ("wx.ci") y el Master vuelve a consultar la API.            //
 // ============================================================================================ //
 public class WeatherService : MonoBehaviourPunCallbacks
 {
     public static WeatherService Instance { get; private set; }
 
-    // Ciudad del pueblo del duelo (por defecto, Buenos Aires) //
-    [SerializeField] private float _latitude = -34.61f;
-    [SerializeField] private float _longitude = -58.38f;
-    [SerializeField] private string _cityName = "Buenos Aires";
+    // Ciudades disponibles (lat / lon reales) //
+    public struct City { public string Name; public float Lat, Lon; public City(string n, float la, float lo) { Name = n; Lat = la; Lon = lo; } }
+    public static readonly City[] Cities =
+    {
+        new City("Buenos Aires", -34.61f, -58.38f),
+        new City("Tokio",         35.68f, 139.69f),
+    };
+    public const string KeyCityIndex = "wx.ci"; // int: ciudad elegida //
     [SerializeField] private int _timeoutSeconds = 6;
+    private Coroutine _fetch;
+
+    public static int SelectedCityIndex
+    {
+        get
+        {
+            if (PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue(KeyCityIndex, out object v) && v is int i && i >= 0 && i < Cities.Length) return i;
+            return 0;
+        }
+    }
+    public static event Action OnCityChanged;
+
+    // Cualquier jugador puede pedir el cambio: queda en la sala y el Master consulta la API //
+    public static void RequestCity(int Int_Index)
+    {
+        if (!PhotonNetwork.InRoom) return;
+        Int_Index = ((Int_Index % Cities.Length) + Cities.Length) % Cities.Length;
+        PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { KeyCityIndex, Int_Index } });
+    }
+    public static void RequestNextCity() { RequestCity(SelectedCityIndex + 1); }
 
     public const string KeyKind = "wx.k";   // int WeatherKind //
     public const string KeyTemp = "wx.t";   // float °C //
@@ -48,26 +75,32 @@ public class WeatherService : MonoBehaviourPunCallbacks
     public void FetchAndPublish()
     {
         if (!DuelConfig.WeatherEnabled) return;
-        StartCoroutine(FetchRoutine());
+        // Si habia una consulta en curso (de la ciudad anterior), se cancela //
+            if (_fetch != null) StopCoroutine(_fetch);
+        _fetch = StartCoroutine(FetchRoutine(SelectedCityIndex));
     }
 
-    private IEnumerator FetchRoutine()
+    private IEnumerator FetchRoutine(int Int_City)
     {
         // Reintentos: antes, si la primera consulta fallaba, se mostraba un valor inventado (20°C despejado) //
         for (int attempt = 1; attempt <= _retries; attempt++)
         {
             bool done = false, ok = false;
-            yield return FetchOnce(attempt, r => { ok = r; done = true; });
+            yield return FetchOnce(Int_City, attempt, r => { ok = r; done = true; });
             if (done && ok) yield break;
             yield return new WaitForSecondsRealtime(2f * attempt);
         }
         // Sin datos reales: avisar en vez de inventar //
             if (PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient)
-                PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { KeyKind, 0 }, { KeyOk, false }, { KeyCity, _cityName } });
+                PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { KeyKind, 0 }, { KeyOk, false }, { KeyCity, Cities[Int_City].Name } });
+        _fetch = null;
     }
 
-    private IEnumerator FetchOnce(int attempt, Action<bool> result)
+    private IEnumerator FetchOnce(int Int_City, int attempt, Action<bool> result)
     {
+        City c = Cities[Int_City];
+        string _cityName = c.Name;
+        float _latitude = c.Lat, _longitude = c.Lon;
         string url = string.Format(System.Globalization.CultureInfo.InvariantCulture,
             "https://api.open-meteo.com/v1/forecast?latitude={0:0.00}&longitude={1:0.00}&current=temperature_2m,weather_code,is_day",
             _latitude, _longitude);
@@ -98,6 +131,8 @@ public class WeatherService : MonoBehaviourPunCallbacks
             }
             else Debug.LogWarning($"[Weather] Intento {attempt}: no se pudo consultar el clima: {request.error}");
 
+            // Si mientras esperabamos cambiaron de ciudad, este resultado ya no sirve //
+                if (ok && Int_City != SelectedCityIndex) { result(true); yield break; }
             if (ok && PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient)
                 PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable
                 {
@@ -121,12 +156,22 @@ public class WeatherService : MonoBehaviourPunCallbacks
 
     public override void OnRoomPropertiesUpdate(Hashtable changed)
     {
-        if (changed.ContainsKey(KeyKind)) OnWeatherChanged?.Invoke();
+        if (changed.ContainsKey(KeyCityIndex))
+        {
+            OnCityChanged?.Invoke();
+            Debug.Log("[Weather] Ciudad elegida: " + Cities[SelectedCityIndex].Name);
+            if (PhotonNetwork.IsMasterClient) FetchAndPublish();
+        }
+        // Cualquier dato del clima (antes solo "wx.k": si pasaba de despejado de dia a despejado //
+        // de noche no se actualizaba) //
+            if (changed.ContainsKey(KeyKind) || changed.ContainsKey(KeyDay) || changed.ContainsKey(KeyTemp) || changed.ContainsKey(KeyOk) || changed.ContainsKey(KeyCity))
+                OnWeatherChanged?.Invoke();
     }
 
     public override void OnJoinedRoom()
     {
         if (PhotonNetwork.CurrentRoom.CustomProperties.ContainsKey(KeyKind)) OnWeatherChanged?.Invoke();
+        OnCityChanged?.Invoke();
     }
 
     // Lectura para la UI //

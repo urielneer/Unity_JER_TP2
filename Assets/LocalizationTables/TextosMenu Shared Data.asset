@@ -303,6 +303,18 @@ MonoBehaviour:
     m_Key: ClimaNoDisponible
     m_Metadata:
       m_Items: []
+  - m_Id: 990000000170
+    m_Key: ClimaDia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000171
+    m_Key: ClimaNoche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000172
+    m_Key: ClimaCiudad
+    m_Metadata:
+      m_Items: []
   - m_Id: 990000000140
     m_Key: FinVolviendoSala
     m_Metadata:

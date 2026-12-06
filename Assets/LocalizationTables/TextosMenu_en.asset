@@ -306,6 +306,18 @@ MonoBehaviour:
     m_Localized: "Weather unavailable"
     m_Metadata:
       m_Items: []
+  - m_Id: 990000000170
+    m_Localized: "Day"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000171
+    m_Localized: "Night"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 990000000172
+    m_Localized: "City"
+    m_Metadata:
+      m_Items: []
   - m_Id: 990000000140
     m_Localized: "Back to the room in {0}..."
     m_Metadata:

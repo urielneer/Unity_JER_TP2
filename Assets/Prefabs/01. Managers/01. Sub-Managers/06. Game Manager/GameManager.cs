@@ -101,6 +101,7 @@ public class GameManager : BaseManager<GameManager>
                     EnsureService<LocaleFlagWidget>();
                     EnsureService<PlayerNameService>();
                     EnsureService<RejoinService>();
+                    EnsureService<CityToggleWidget>();
                     _ = DuelHUD.Instance;
             }
             // ===== Robustez de menus ===== //
@@ -433,7 +434,7 @@ public class GameManager : BaseManager<GameManager>
                 }
 
                 // Si se esta escribiendo en el chat, las teclas no son atajos //
-                private static bool IsTypingInUI()
+                public static bool IsTypingInUI()
                 {
                     UnityEngine.EventSystems.EventSystem Es = UnityEngine.EventSystems.EventSystem.current;
                     if (Es == null || Es.currentSelectedGameObject == null) return false;
