@@ -21,7 +21,7 @@ public class CityToggleWidget : MonoBehaviour
 
     private void Start()
     {
-        Build();
+        EnsureUI();
         WeatherService.OnCityChanged += Refresh;
         WeatherService.OnWeatherChanged += Refresh;
         Refresh();
@@ -58,27 +58,40 @@ public class CityToggleWidget : MonoBehaviour
         _label.text = WeatherService.DescribeCurrent() + "   " + WeatherService.ChangeCityHint;
     }
 
-    private void Build()
+    // Instancia el prefab Resources/CowboyUI/CityToggle y conecta el click //
+    private void EnsureUI()
     {
-        _root = new GameObject("CityToggle", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        DontDestroyOnLoad(_root);
-        Canvas Cnv = _root.GetComponent<Canvas>();
+        _root = CowboyUI.Spawn(CowboyUI.CityToggle);
+        if (_root == null) _root = CowboyUI.Keep(BuildUI());
+        UIRefs Refs = _root.GetComponent<UIRefs>();
+        _label = Refs.Get<Text>("Label");
+        Button Btn = Refs.Get<Button>("Button");
+        if (Btn != null) Btn.onClick.AddListener(Next);
+        _root.SetActive(false);
+    }
+
+    // Arma la jerarquia del boton. La usa el generador de prefabs (y el respaldo) //
+    public static GameObject BuildUI()
+    {
+        GameObject root = new GameObject(CowboyUI.CityToggle, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        UIRefs Refs = root.AddComponent<UIRefs>();
+        Canvas Cnv = root.GetComponent<Canvas>();
         Cnv.renderMode = RenderMode.ScreenSpaceOverlay;
         Cnv.sortingOrder = 29450;
-        CanvasScaler Scl = _root.GetComponent<CanvasScaler>();
+        CanvasScaler Scl = root.GetComponent<CanvasScaler>();
         Scl.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         Scl.referenceResolution = new Vector2(1920f, 1080f);
         Scl.matchWidthOrHeight = 0.5f;
 
         GameObject GObj_Btn = new GameObject("Button", typeof(RectTransform), typeof(Image), typeof(Button));
-        GObj_Btn.transform.SetParent(_root.transform, false);
+        GObj_Btn.transform.SetParent(root.transform, false);
         RectTransform Rt = (RectTransform)GObj_Btn.transform;
         Rt.anchorMin = Rt.anchorMax = new Vector2(1f, 0f);
         Rt.pivot = new Vector2(1f, 0f);
         Rt.anchoredPosition = new Vector2(-20f, 20f);
         Rt.sizeDelta = new Vector2(620f, 52f);
         GObj_Btn.GetComponent<Image>().color = new Color(0.08f, 0.10f, 0.18f, 0.85f);
-        GObj_Btn.GetComponent<Button>().onClick.AddListener(Next);
+        Refs.Set("Button", GObj_Btn.GetComponent<Button>());
 
         Font Fnt = null;
         try { Fnt = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch { }
@@ -87,12 +100,14 @@ public class CityToggleWidget : MonoBehaviour
         GObj_Txt.transform.SetParent(GObj_Btn.transform, false);
         RectTransform RtT = (RectTransform)GObj_Txt.transform;
         RtT.anchorMin = Vector2.zero; RtT.anchorMax = Vector2.one; RtT.offsetMin = new Vector2(12f, 0f); RtT.offsetMax = new Vector2(-12f, 0f);
-        _label = GObj_Txt.GetComponent<Text>();
-        _label.font = Fnt;
-        _label.fontSize = 24;
-        _label.alignment = TextAnchor.MiddleCenter;
-        _label.color = Color.white;
-        _label.raycastTarget = false;
-        _root.SetActive(false);
+        Text Lbl = GObj_Txt.GetComponent<Text>();
+        Lbl.font = Fnt;
+        Lbl.text = "Buenos Aires   [C] Cambiar ciudad";
+        Lbl.fontSize = 24;
+        Lbl.alignment = TextAnchor.MiddleCenter;
+        Lbl.color = Color.white;
+        Lbl.raycastTarget = false;
+        Refs.Set("Label", Lbl);
+        return root;
     }
 }

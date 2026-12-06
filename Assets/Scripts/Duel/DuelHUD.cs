@@ -5,8 +5,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// HUD del duelo. Se arma entero por codigo (igual que GameResultScreen) para no depender //
-// de cablear nada en el Inspector. Muestra: fase + cuenta regresiva sincronizada, vidas, //
+// HUD del duelo. Es el prefab Resources/CowboyUI/DuelHUD (lo genera el menu Cowboy Project ->  //
+// Generar prefabs de UI y se puede editar en Unity). Muestra: fase + cuenta regresiva sincronizada, vidas, //
 // balas y bocinas de cada jugador con su nickname, avisos ("¡Aturdido!", "Fallaste"...), //
 // y el estado de reconexion / pausa. //
 public class DuelHUD : MonoBehaviour
@@ -18,34 +18,46 @@ public class DuelHUD : MonoBehaviour
             get
             {
                 if (_instance != null) return _instance;
-                GameObject root = new GameObject("DuelHUD");
-                DontDestroyOnLoad(root);
-                _instance = root.AddComponent<DuelHUD>();
-                _instance.Build();
+                // Prefab de UI (Resources/CowboyUI/DuelHUD) //
+                    GameObject root = CowboyUI.Spawn(CowboyUI.DuelHUD);
+                    if (root != null) _instance = root.GetComponent<DuelHUD>();
+                // Respaldo si todavia no se generaron los prefabs //
+                    if (_instance == null)
+                    {
+                        if (root != null) Destroy(root);
+                        _instance = CowboyUI.Keep(BuildPrefabRoot()).GetComponent<DuelHUD>();
+                    }
                 return _instance;
             }
+        }
+        // Arma la jerarquia del HUD. La usa el generador de prefabs (y el respaldo) //
+        public static GameObject BuildPrefabRoot()
+        {
+            GameObject root = new GameObject(CowboyUI.DuelHUD);
+            root.AddComponent<DuelHUD>().Build();
+            return root;
         }
         public static bool Exists => _instance != null;
     #endregion Instancia
 
-    #region    Referencias UI
-        private Canvas _canvas;
-        private GameObject _gameplayRoot;
-        private TMP_Text _phaseLabel;
-        private TMP_Text _timerLabel;
-        private TMP_Text _myLabel;
-        private TMP_Text _enemyLabel;
-        private TMP_Text _toastLabel;
-        private TMP_Text _hintLabel;
-        private TMP_Text _weatherLabel;
-        private TMP_Text _scoreLabel;
-        private TMP_Text _bannerLabel;
-        private Image _bannerBack;
-        private WeatherFX _weatherFX;
+    #region    Referencias UI (guardadas en el prefab)
+        [SerializeField] private Canvas _canvas;
+        [SerializeField] private GameObject _gameplayRoot;
+        [SerializeField] private TMP_Text _phaseLabel;
+        [SerializeField] private TMP_Text _timerLabel;
+        [SerializeField] private TMP_Text _myLabel;
+        [SerializeField] private TMP_Text _enemyLabel;
+        [SerializeField] private TMP_Text _toastLabel;
+        [SerializeField] private TMP_Text _hintLabel;
+        [SerializeField] private TMP_Text _weatherLabel;
+        [SerializeField] private TMP_Text _scoreLabel;
+        [SerializeField] private TMP_Text _bannerLabel;
+        [SerializeField] private Image _bannerBack;
+        [SerializeField] private WeatherFX _weatherFX;
         public WeatherFX Weather => _weatherFX;
-        private Image _overlay;
-        private GameObject _reconnectPanel;
-        private TMP_Text _reconnectLabel;
+        [SerializeField] private Image _overlay;
+        [SerializeField] private GameObject _reconnectPanel;
+        [SerializeField] private TMP_Text _reconnectLabel;
         private Coroutine _toastRoutine;
         private Coroutine _flashRoutine;
     #endregion Referencias UI
@@ -91,6 +103,16 @@ public class DuelHUD : MonoBehaviour
     #endregion API
 
     #region    Refresco por frame
+        // Contorno negro de los textos: se pone al arrancar (en el prefab quedaria como material suelto) //
+        private void Start()
+        {
+            foreach (TMP_Text t in GetComponentsInChildren<TMP_Text>(true))
+            {
+                t.outlineWidth = 0.2f;
+                t.outlineColor = new Color32(0, 0, 0, 200);
+            }
+        }
+
         private void Update()
         {
             RefreshBanner();
@@ -145,16 +167,9 @@ public class DuelHUD : MonoBehaviour
                     ? Loc.Get("HudMarcador", "Marcador  {0} {1} - {2} {3}", DuelState.NickOf(me), DuelState.Get(DuelState.Score(me), 0), DuelState.Get(DuelState.Score(enemy), 0), DuelState.NickOf(enemy))
                     : "";
 
-            // Ayuda contextual //
-                _hintLabel.text = phase == DuelPhase.Preparation
-                    ? Loc.Get("HudAyudaPrep", "WASD/QE: moverte (S: esconderte)  ·  F o click medio: bocina")
-                    : phase == DuelPhase.Action
-                        ? Loc.Get("HudAyudaAccion", "UNA acción: Click izq: disparar  ·  Click der o R: recargar   |   Libre: F o click medio: bocina")
-                        : "";
-                if (MasterManager.Instance != null && MasterManager.Instance.GameManager != null && MasterManager.Instance.GameManager.UsedActionThisPhase && phase == DuelPhase.Action)
-                    _hintLabel.text = Loc.Get("HudAccionUsada", "Ya usaste tu acción en esta fase");
-                if (DuelState.IsStunned(me))
-                    _hintLabel.text = Loc.Get("HudAturdido", "¡ATURDIDO! No podés actuar");
+            // Ayuda contextual: DESACTIVADA. Los controles ya estan en el recuadro gris de la derecha //
+            // (y el aturdido se ve en la linea de cada jugador). El label queda oculto abajo al centro //
+                if (_hintLabel != null && _hintLabel.gameObject.activeSelf) _hintLabel.gameObject.SetActive(false);
         }
 
         private string PlayerLine(int actor, bool mine)
@@ -252,7 +267,8 @@ public class DuelHUD : MonoBehaviour
             _enemyLabel   = CreateLabel(_gameplayRoot.transform, "Enemy", 30, TextAlignmentOptions.TopRight, new Vector2(1f, 1f), new Vector2(-40f, -30f), new Vector2(700f, 110f), new Vector2(1f, 1f));
             _toastLabel   = CreateLabel(_gameplayRoot.transform, "Toast", 54, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 160f), new Vector2(1400f, 80f));
             _hintLabel    = CreateLabel(_gameplayRoot.transform, "Hint", 26, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(1600f, 40f), new Vector2(0.5f, 0f));
-            _weatherLabel = CreateLabel(_gameplayRoot.transform, "Weather", 24, TextAlignmentOptions.BottomRight, new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(900f, 40f), new Vector2(1f, 0f));
+            // Clima de la API: arriba a la derecha, debajo de los datos del rival //
+            _weatherLabel = CreateLabel(_gameplayRoot.transform, "Weather", 24, TextAlignmentOptions.TopRight, new Vector2(1f, 1f), new Vector2(-40f, -145f), new Vector2(900f, 36f), new Vector2(1f, 1f));
             _scoreLabel   = CreateLabel(_gameplayRoot.transform, "Score", 28, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(1200f, 40f));
             _toastLabel.fontStyle = FontStyles.Bold;
 
@@ -312,8 +328,6 @@ public class DuelHUD : MonoBehaviour
             tmp.raycastTarget = false;
             tmp.richText = true;
             tmp.color = ColInfo;
-            tmp.outlineWidth = 0.2f;
-            tmp.outlineColor = new Color32(0, 0, 0, 200);
             RectTransform rect = tmp.rectTransform;
             rect.anchorMin = anchor;
             rect.anchorMax = anchor;

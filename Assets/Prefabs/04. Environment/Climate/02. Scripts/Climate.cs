@@ -57,9 +57,19 @@ public class Climate : MonoBehaviour
     // Capa de cielo nocturno justo encima del fondo (debajo de los personajes) //
     private void BuildNightSky()
     {
+        RectTransform Rt_Bg = _background.rectTransform;
+        // Si el prefab Perspective ya trae el objeto "NightSky" (lo agrega el generador de prefabs), se usa ese //
+            Transform Tf_Existing = Rt_Bg.parent != null ? Rt_Bg.parent.Find("NightSky") : null;
+            if (Tf_Existing != null && Tf_Existing.GetComponent<Image>() != null)
+            {
+                _nightSky = Tf_Existing.GetComponent<Image>();
+                if (_nightSky.sprite == null) _nightSky.sprite = NightSkyFactory.Create();
+                _nightSky.raycastTarget = false;
+                _nightSky.color = new Color(1f, 1f, 1f, 0f);
+                return;
+            }
         GameObject GObj_Sky = new GameObject("NightSky", typeof(RectTransform), typeof(Image));
         RectTransform Rt_Sky = (RectTransform)GObj_Sky.transform;
-        RectTransform Rt_Bg = _background.rectTransform;
         Rt_Sky.SetParent(Rt_Bg.parent, false);
         Rt_Sky.SetSiblingIndex(Rt_Bg.GetSiblingIndex() + 1);
         Rt_Sky.anchorMin = Rt_Bg.anchorMin; Rt_Sky.anchorMax = Rt_Bg.anchorMax;

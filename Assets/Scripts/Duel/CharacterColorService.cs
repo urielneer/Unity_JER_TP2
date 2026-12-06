@@ -75,7 +75,7 @@ public class CharacterColorService : MonoBehaviourPunCallbacks
         int scene = SceneManager.GetActiveScene().buildIndex;
         // Selector: solo en la sala de espera (escena de menu + dentro de una sala) //
             bool showPicker = scene == 0 && PhotonNetwork.InRoom;
-            if (showPicker && _pickerRoot == null) BuildPicker();
+            if (showPicker && _pickerRoot == null) EnsurePicker();
             if (_pickerRoot != null && _pickerRoot.activeSelf != showPicker) _pickerRoot.SetActive(showPicker);
             if (showPicker) RefreshPicker();
         // Tinte del rival en partida //
@@ -102,10 +102,30 @@ public class CharacterColorService : MonoBehaviourPunCallbacks
     }
 
     #region    UI del selector
-        private void BuildPicker()
+        // Instancia el prefab Resources/CowboyUI/ColorPicker y conecta los botones //
+        private void EnsurePicker()
         {
-            GameObject canvasGO = new GameObject("ColorPicker", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            DontDestroyOnLoad(canvasGO);
+            _pickerRoot = CowboyUI.Spawn(CowboyUI.ColorPicker);
+            if (_pickerRoot == null) _pickerRoot = CowboyUI.Keep(BuildUI());
+            UIRefs Refs = _pickerRoot.GetComponent<UIRefs>();
+            TMPro.TMP_Text Title = Refs.Get<TMPro.TMP_Text>("Title");
+            if (Title != null) Title.text = Loc.Get("HudColor", "Color");
+            _swatchFrames = new Image[Palette.Length];
+            for (int i = 0; i < Palette.Length; i++)
+            {
+                int index = i;
+                Button Btn = Refs.Get<Button>("Swatch" + i);
+                if (Btn == null) continue;
+                Btn.onClick.AddListener(() => SetLocalColor(index));
+                _swatchFrames[i] = Btn.GetComponent<Image>();
+            }
+        }
+
+        // Arma la jerarquia del selector. La usa el generador de prefabs (y el respaldo) //
+        public static GameObject BuildUI()
+        {
+            GameObject canvasGO = new GameObject(CowboyUI.ColorPicker, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            UIRefs Refs = canvasGO.AddComponent<UIRefs>();
             Canvas canvas = canvasGO.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 29000;
@@ -127,6 +147,8 @@ public class CharacterColorService : MonoBehaviourPunCallbacks
             layout.padding = new RectOffset(15, 15, 45, 15);
             layout.spacing = 10f;
             layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
             // Titulo //
                 GameObject title = new GameObject("Title", typeof(RectTransform));
                 title.transform.SetParent(row.transform, false);
@@ -137,42 +159,38 @@ public class CharacterColorService : MonoBehaviourPunCallbacks
                 tr.sizeDelta = new Vector2(90f, 30f);
                 title.AddComponent<LayoutElement>().ignoreLayout = true;
                 TMPro.TextMeshProUGUI tt = title.AddComponent<TMPro.TextMeshProUGUI>();
-                tt.text = Loc.Get("HudColor", "Color");
+                tt.text = "Color";
                 tt.fontSize = 22;
                 tt.alignment = TMPro.TextAlignmentOptions.Center;
                 tt.color = Color.white;
                 tt.raycastTarget = false;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
+                Refs.Set("Title", tt);
+            // Un cuadrado por color //
+                for (int i = 0; i < Palette.Length; i++)
+                {
+                    GameObject frame = new GameObject("Swatch" + i, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+                    frame.transform.SetParent(row.transform, false);
+                    LayoutElement le = frame.GetComponent<LayoutElement>();
+                    le.preferredWidth = 60f; le.preferredHeight = 60f;
+                    Refs.Set("Swatch" + i, frame.GetComponent<Button>());
 
-            _swatchFrames = new Image[Palette.Length];
-            for (int i = 0; i < Palette.Length; i++)
-            {
-                int index = i;
-                GameObject frame = new GameObject("Swatch" + i, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
-                frame.transform.SetParent(row.transform, false);
-                LayoutElement le = frame.GetComponent<LayoutElement>();
-                le.preferredWidth = 60f; le.preferredHeight = 60f;
-                _swatchFrames[i] = frame.GetComponent<Image>();
-                frame.GetComponent<Button>().onClick.AddListener(() => SetLocalColor(index));
-
-                GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
-                fill.transform.SetParent(frame.transform, false);
-                RectTransform fr = (RectTransform)fill.transform;
-                fr.anchorMin = Vector2.zero; fr.anchorMax = Vector2.one;
-                fr.offsetMin = new Vector2(6f, 6f); fr.offsetMax = new Vector2(-6f, -6f);
-                Image fillImg = fill.GetComponent<Image>();
-                fillImg.color = Palette[i];
-                fillImg.raycastTarget = false;
-            }
-            _pickerRoot = canvasGO;
+                    GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+                    fill.transform.SetParent(frame.transform, false);
+                    RectTransform fr = (RectTransform)fill.transform;
+                    fr.anchorMin = Vector2.zero; fr.anchorMax = Vector2.one;
+                    fr.offsetMin = new Vector2(6f, 6f); fr.offsetMax = new Vector2(-6f, -6f);
+                    Image fillImg = fill.GetComponent<Image>();
+                    fillImg.color = Palette[i];
+                    fillImg.raycastTarget = false;
+                }
+            return canvasGO;
         }
 
         private void RefreshPicker()
         {
             int mine = IndexOf(DuelState.LocalActor);
             for (int i = 0; i < _swatchFrames.Length; i++)
-                _swatchFrames[i].color = i == mine ? Color.white : new Color(0.15f, 0.15f, 0.15f, 1f);
+                if (_swatchFrames[i] != null) _swatchFrames[i].color = i == mine ? Color.white : new Color(0.15f, 0.15f, 0.15f, 1f);
         }
     #endregion UI del selector
 }

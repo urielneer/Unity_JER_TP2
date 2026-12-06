@@ -50,13 +50,14 @@ public class RejoinService : MonoBehaviourPunCallbacks
     private void Update()
     {
         bool show = SceneManager.GetActiveScene().buildIndex == 0 && !PhotonNetwork.InRoom && SecondsLeft > 0f;
-        if (show && _root == null) Build();
+        if (show && _root == null) EnsureUI();
         if (_root != null && _root.activeSelf != show) _root.SetActive(show);
         if (!show)
         {
             if (!string.IsNullOrEmpty(_roomName) && SecondsLeft <= 0f) Forget();
             return;
         }
+        if (_button == null || _label == null) return;
         _button.interactable = PhotonNetwork.IsConnectedAndReady && !_joining;
         _label.text = _joining
             ? Loc.Get("RejoinVolviendo", "Volviendo a la partida...")
@@ -81,43 +82,57 @@ public class RejoinService : MonoBehaviourPunCallbacks
         if (MasterManager.Instance != null) MasterManager.Instance.NetworkManager.ShowError(Loc.Get("RejoinFallo", "No se pudo volver a la partida (ya terminó o venció el tiempo)."));
     }
 
-    private void Build()
+    // Instancia el prefab Resources/CowboyUI/RejoinButton y conecta el boton //
+    private void EnsureUI()
+    {
+        _root = CowboyUI.Spawn(CowboyUI.RejoinButton);
+        if (_root == null) _root = CowboyUI.Keep(BuildUI());
+        UIRefs Refs = _root.GetComponent<UIRefs>();
+        _button = Refs.Get<Button>("Button");
+        _label = Refs.Get<Text>("Label");
+        if (_button != null) _button.onClick.AddListener(OnClick);
+    }
+
+    // Arma la jerarquia del boton. La usa el generador de prefabs (y el respaldo) //
+    public static GameObject BuildUI()
     {
         Font font = null;
         try { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch { }
         if (font == null) try { font = Resources.GetBuiltinResource<Font>("Arial.ttf"); } catch { }
 
-        _root = new GameObject("RejoinButton", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        DontDestroyOnLoad(_root);
-        Canvas canvas = _root.GetComponent<Canvas>();
+        GameObject root = new GameObject(CowboyUI.RejoinButton, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        UIRefs Refs = root.AddComponent<UIRefs>();
+        Canvas canvas = root.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 29600;
-        CanvasScaler scaler = _root.GetComponent<CanvasScaler>();
+        CanvasScaler scaler = root.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
         GameObject btn = new GameObject("Button", typeof(RectTransform), typeof(Image), typeof(Button));
-        btn.transform.SetParent(_root.transform, false);
+        btn.transform.SetParent(root.transform, false);
         RectTransform r = (RectTransform)btn.transform;
         r.anchorMin = r.anchorMax = new Vector2(0.5f, 0f);
         r.pivot = new Vector2(0.5f, 0f);
         r.anchoredPosition = new Vector2(0f, 60f);
         r.sizeDelta = new Vector2(640f, 90f);
         btn.GetComponent<Image>().color = new Color(0.95f, 0.65f, 0.15f, 0.95f);
-        _button = btn.GetComponent<Button>();
-        _button.onClick.AddListener(OnClick);
+        Refs.Set("Button", btn.GetComponent<Button>());
 
         GameObject txt = new GameObject("Text", typeof(RectTransform), typeof(Text));
         txt.transform.SetParent(btn.transform, false);
         RectTransform tr = (RectTransform)txt.transform;
         tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one; tr.offsetMin = Vector2.zero; tr.offsetMax = Vector2.zero;
-        _label = txt.GetComponent<Text>();
-        if (font != null) _label.font = font;
-        _label.fontSize = 36;
-        _label.fontStyle = FontStyle.Bold;
-        _label.alignment = TextAnchor.MiddleCenter;
-        _label.color = new Color(0.15f, 0.08f, 0f);
-        _label.raycastTarget = false;
+        Text label = txt.GetComponent<Text>();
+        if (font != null) label.font = font;
+        label.text = "VOLVER A LA PARTIDA";
+        label.fontSize = 36;
+        label.fontStyle = FontStyle.Bold;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.color = new Color(0.15f, 0.08f, 0f);
+        label.raycastTarget = false;
+        Refs.Set("Label", label);
+        return root;
     }
 }

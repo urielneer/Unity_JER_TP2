@@ -52,7 +52,7 @@ public class PlayerNameService : MonoBehaviour
     private void Update()
     {
         bool show = SceneManager.GetActiveScene().buildIndex == 0;
-        if (show && _root == null) Build();
+        if (show && _root == null) EnsureUI();
         if (_root != null && _root.activeSelf != show) _root.SetActive(show);
     }
 
@@ -62,25 +62,43 @@ public class PlayerNameService : MonoBehaviour
         _input.text = CurrentName;
     }
 
-    private void Build()
+    // Instancia el prefab Resources/CowboyUI/NameEditor y conecta el campo //
+    private void EnsureUI()
+    {
+        _root = CowboyUI.Spawn(CowboyUI.NameEditor);
+        if (_root == null) _root = CowboyUI.Keep(BuildUI());
+        UIRefs Refs = _root.GetComponent<UIRefs>();
+        Text Title = Refs.Get<Text>("Title");
+        if (Title != null) Title.text = Loc.Get("NombreTitulo", "Tu nombre (Enter para guardar)");
+        Text Placeholder = Refs.Get<Text>("Placeholder");
+        if (Placeholder != null) Placeholder.text = Loc.Get("NombrePlaceholder", "Escribí tu nombre...");
+        _input = Refs.Get<InputField>("Input");
+        if (_input == null) return;
+        _input.characterLimit = MaxLength;
+        _input.text = CurrentName;
+        _input.onEndEdit.AddListener(OnSubmit);
+    }
+
+    // Arma la jerarquia del editor de nombre. La usa el generador de prefabs (y el respaldo) //
+    public static GameObject BuildUI()
     {
         Font font = null;
         try { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch { }
         if (font == null) try { font = Resources.GetBuiltinResource<Font>("Arial.ttf"); } catch { }
 
-        _root = new GameObject("NameEditor", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        DontDestroyOnLoad(_root);
-        Canvas canvas = _root.GetComponent<Canvas>();
+        GameObject root = new GameObject(CowboyUI.NameEditor, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        UIRefs Refs = root.AddComponent<UIRefs>();
+        Canvas canvas = root.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 29400;
-        CanvasScaler scaler = _root.GetComponent<CanvasScaler>();
+        CanvasScaler scaler = root.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
         // Panel //
             GameObject panel = new GameObject("Panel", typeof(RectTransform), typeof(Image));
-            panel.transform.SetParent(_root.transform, false);
+            panel.transform.SetParent(root.transform, false);
             RectTransform pr = (RectTransform)panel.transform;
             pr.anchorMin = pr.anchorMax = new Vector2(0f, 1f);
             pr.pivot = new Vector2(0f, 1f);
@@ -89,10 +107,12 @@ public class PlayerNameService : MonoBehaviour
             panel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
         // Titulo //
             Text title = NewText(panel.transform, font, 22, TextAnchor.UpperLeft, Color.white);
-            title.text = Loc.Get("NombreTitulo", "Tu nombre (Enter para guardar)");
+            title.name = "Title";
+            title.text = "Tu nombre (Enter para guardar)";
             RectTransform tr = title.rectTransform;
             tr.anchorMin = new Vector2(0f, 1f); tr.anchorMax = new Vector2(1f, 1f); tr.pivot = new Vector2(0f, 1f);
             tr.anchoredPosition = new Vector2(12f, -6f); tr.sizeDelta = new Vector2(-24f, 30f);
+            Refs.Set("Title", title);
         // Campo //
             GameObject field = new GameObject("Input", typeof(RectTransform), typeof(Image), typeof(InputField));
             field.transform.SetParent(panel.transform, false);
@@ -104,16 +124,18 @@ public class PlayerNameService : MonoBehaviour
             Stretch(text.rectTransform, 10f);
             text.supportRichText = false;
             Text placeholder = NewText(field.transform, font, 26, TextAnchor.MiddleLeft, new Color(0f, 0f, 0f, 0.4f));
+            placeholder.name = "Placeholder";
             Stretch(placeholder.rectTransform, 10f);
-            placeholder.text = Loc.Get("NombrePlaceholder", "Escribí tu nombre...");
+            placeholder.text = "Escribí tu nombre...";
             placeholder.fontStyle = FontStyle.Italic;
-            _input = field.GetComponent<InputField>();
-            _input.textComponent = text;
-            _input.placeholder = placeholder;
-            _input.characterLimit = MaxLength;
-            _input.lineType = InputField.LineType.SingleLine;
-            _input.text = CurrentName;
-            _input.onEndEdit.AddListener(OnSubmit);
+            InputField input = field.GetComponent<InputField>();
+            input.textComponent = text;
+            input.placeholder = placeholder;
+            input.characterLimit = MaxLength;
+            input.lineType = InputField.LineType.SingleLine;
+            Refs.Set("Input", input);
+            Refs.Set("Placeholder", placeholder);
+        return root;
     }
 
     private static Text NewText(Transform parent, Font font, int size, TextAnchor anchor, Color color)

@@ -6,17 +6,18 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Pantalla de resultado de la ronda //
-// Se arma entera por codigo: no depende del prefab del ErrorMenu ni de nada del Inspector //
+// Es el prefab Resources/CowboyUI/GameResultScreen (lo genera Cowboy Project -> Generar prefabs //
+// de UI y se puede editar en Unity). Si falta el prefab, se arma por codigo como respaldo.       //
 public class GameResultScreen : MonoBehaviour
 {
     #region    Variables
         private static GameResultScreen R_Ctm_GRS_Instance;
-        private Canvas R_Cnv_Root;
-        private Image R_Img_Background;
-        private Image R_Img_Banner;
-        private Label R_Lbl_Title;
-        private Label R_Lbl_Subtitle;
-        private Label R_Lbl_Countdown;
+        [SerializeField] private Canvas R_Cnv_Root;
+        [SerializeField] private Image R_Img_Background;
+        [SerializeField] private Image R_Img_Banner;
+        [SerializeField] private Label R_Lbl_Title;
+        [SerializeField] private Label R_Lbl_Subtitle;
+        [SerializeField] private Label R_Lbl_Countdown;
         private Coroutine R_Crtn_Countdown;
         // Colores - Victoria en verde, Derrota en rojo. Asi las dos pantallas no se confunden //
         private static readonly Color Clr_WinBack     = new Color(0.03f, 0.13f, 0.08f, 0.94f);
@@ -28,7 +29,8 @@ public class GameResultScreen : MonoBehaviour
         private static readonly Color Clr_Body        = new Color(0.92f, 0.92f, 0.90f, 1.00f);
         private static readonly Color Clr_Faded       = new Color(0.72f, 0.72f, 0.70f, 1.00f);
         // Envoltorio de texto - Usa TMP si hay fuente disponible, si no cae al Text clasico //
-        private class Label
+        [System.Serializable]
+        public class Label
         {
             public TMP_Text Tmp;
             public Text Txt;
@@ -102,11 +104,23 @@ public class GameResultScreen : MonoBehaviour
             private static GameResultScreen GetInstance()
             {
                 if (R_Ctm_GRS_Instance != null) return R_Ctm_GRS_Instance;
-                GameObject GObj_Root = new GameObject("GameResultScreen");
-                DontDestroyOnLoad(GObj_Root);
-                R_Ctm_GRS_Instance = GObj_Root.AddComponent<GameResultScreen>();
-                R_Ctm_GRS_Instance.Build();
+                // Prefab de UI (Resources/CowboyUI/GameResultScreen) //
+                    GameObject GObj_Root = CowboyUI.Spawn(CowboyUI.ResultScreen);
+                    if (GObj_Root != null) R_Ctm_GRS_Instance = GObj_Root.GetComponent<GameResultScreen>();
+                // Respaldo si todavia no se generaron los prefabs //
+                    if (R_Ctm_GRS_Instance == null)
+                    {
+                        if (GObj_Root != null) Destroy(GObj_Root);
+                        R_Ctm_GRS_Instance = CowboyUI.Keep(BuildPrefabRoot()).GetComponent<GameResultScreen>();
+                    }
                 return R_Ctm_GRS_Instance;
+            }
+            // Arma la jerarquia de la pantalla. La usa el generador de prefabs (y el respaldo) //
+            public static GameObject BuildPrefabRoot()
+            {
+                GameObject GObj_Root = new GameObject(CowboyUI.ResultScreen);
+                GObj_Root.AddComponent<GameResultScreen>().Build();
+                return GObj_Root;
             }
         #endregion Instance
         #region    Display
