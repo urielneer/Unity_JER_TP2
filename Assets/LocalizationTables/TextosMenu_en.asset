@@ -318,6 +318,10 @@ MonoBehaviour:
     m_Localized: "City"
     m_Metadata:
       m_Items: []
+  - m_Id: 990000000173
+    m_Localized: "Change city"
+    m_Metadata:
+      m_Items: []
   - m_Id: 990000000140
     m_Localized: "Back to the room in {0}..."
     m_Metadata:

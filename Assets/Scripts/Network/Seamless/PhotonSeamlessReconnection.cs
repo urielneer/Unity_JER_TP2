@@ -77,6 +77,8 @@ public class PhotonSeamlessReconnection : MonoBehaviourPunCallbacks, INetworkRec
     #region    Callbacks Photon
         public override void OnDisconnected(DisconnectCause cause)
         {
+            // Si el corte fue el simulado del panel F1, primero "volver a enchufar el cable" //
+                NetworkDebugPanel.EndSimulatedCut();
             // Salida voluntaria o cierre de la app: no reconectar //
                 if (IsManualLeave || cause == DisconnectCause.DisconnectByClientLogic || cause == DisconnectCause.ApplicationQuit)
                 {

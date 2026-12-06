@@ -54,6 +54,9 @@ public class NetworkLagSimulatorController : MonoBehaviour, INetworkLagSimulator
         ApplySimulationState();
     }
 
+    // Vuelve a aplicar la configuracion del simulador (despues de un corte simulado) //
+    public void Reapply() => ApplySimulationState();
+
     private void ApplySimulationState()
     {
         if (PhotonNetwork.NetworkingClient == null || PhotonNetwork.NetworkingClient.LoadBalancingPeer == null) return;

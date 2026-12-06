@@ -9,13 +9,14 @@ using UnityEngine.Localization.Tables;
 // ============================================================================================ //
 //  Asset Table de Localization "FondosClima" (como "BanderasIdioma" para las banderas)         //
 // ============================================================================================ //
-//  - FondoDia   -> el fondo original del escenario (Prefabs/04. Environment/Background 1.png)  //
-//  - FondoNoche -> Sprites/Fondos/Fondo_Noche.png, generado desde el de dia: mas oscuro y      //
-//                  azulado, con estrellas y luna. Se puede reemplazar por arte propio.         //
+//  IMAGENES PROPIAS: pongan sus PNG en Assets/Sprites/Fondos/ con estos nombres:              //
+//  - FondoDia   -> Fondo_Dia.png    (si no esta, usa el fondo original Background 1.png)       //
+//  - FondoNoche -> Fondo_Noche.png  (si no esta, genera Fondo_Noche_Generado.png: el de dia    //
+//                  oscurecido y azulado, con estrellas y sin luna)                             //
+//  Despues de poner o cambiar una imagen: Cowboy Project -> Crear o actualizar tabla de fondos //
 //  - El fondo no depende del idioma: los dos idiomas (es / en) tienen el mismo sprite. La      //
 //    tabla se usa para tener todos los assets intercambiables ordenados en un mismo lugar.     //
-//  - Se crea sola la primera vez. Tambien: Cowboy Project -> Crear o actualizar tabla de fondos //
-//    (si cambian el fondo de dia, vuelvan a correrlo para regenerar el de noche).              //
+//  - La tabla se crea sola la primera vez que se abre el proyecto.                             //
 // ============================================================================================ //
 [InitializeOnLoad]
 public static class CowboyBackgroundTableSetup
@@ -24,9 +25,11 @@ public static class CowboyBackgroundTableSetup
     public const string KeyDay    = "FondoDia";
     public const string KeyNight  = "FondoNoche";
     private const string TableDir  = "Assets/LocalizationTables";
-    private const string DayPath   = "Assets/Prefabs/04. Environment/Background 1.png";
-    private const string NightDir  = "Assets/Sprites/Fondos";
-    private const string NightPath = NightDir + "/Fondo_Noche.png";
+    private const string OriginalDayPath = "Assets/Prefabs/04. Environment/Background 1.png";
+    private const string FolderPath      = "Assets/Sprites/Fondos";
+    private const string CustomDayPath   = FolderPath + "/Fondo_Dia.png";
+    private const string CustomNightPath = FolderPath + "/Fondo_Noche.png";
+    private const string GeneratedPath   = FolderPath + "/Fondo_Noche_Generado.png";
 
     static CowboyBackgroundTableSetup()
     {
@@ -43,16 +46,24 @@ public static class CowboyBackgroundTableSetup
     [MenuItem("Cowboy Project/Crear o actualizar tabla de fondos (dia y noche)")]
     public static void Create()
     {
-        Sprite Spr_Day = AssetDatabase.LoadAssetAtPath<Sprite>(DayPath);
-        if (Spr_Day == null)
-        {
-            Debug.LogWarning("[Fondos] No encuentro el fondo de dia en " + DayPath + " (si llega como archivo de 131 bytes, falta bajar Git LFS).");
-            return;
-        }
-        // El de noche se genera solo si todavia no existe (asi no pisa arte propio) //
-            if (AssetDatabase.LoadAssetAtPath<Sprite>(NightPath) == null && !GenerateNight(Spr_Day)) return;
-        Sprite Spr_Night = AssetDatabase.LoadAssetAtPath<Sprite>(NightPath);
-        if (Spr_Night == null) { Debug.LogWarning("[Fondos] No se pudo cargar " + NightPath); return; }
+        // Dia: la imagen propia si la pusieron, si no el fondo original //
+            string DayPath = File.Exists(Path.GetFullPath(CustomDayPath)) ? CustomDayPath : OriginalDayPath;
+            Sprite Spr_Day = LoadSprite(DayPath);
+            if (Spr_Day == null)
+            {
+                Debug.LogWarning("[Fondos] No encuentro el fondo de dia en " + DayPath + " (si llega como archivo de 131 bytes, falta bajar Git LFS).");
+                return;
+            }
+        // Noche: la imagen propia si la pusieron; si no, una copia oscurecida del de dia //
+            string NightPath = CustomNightPath;
+            if (!File.Exists(Path.GetFullPath(CustomNightPath)))
+            {
+                NightPath = GeneratedPath;
+                if (!GenerateNight(DayPath)) return;
+            }
+            Sprite Spr_Night = LoadSprite(NightPath);
+            if (Spr_Night == null) { Debug.LogWarning("[Fondos] No se pudo cargar " + NightPath); return; }
+            Debug.Log("[Fondos] Dia: " + DayPath + " | Noche: " + NightPath);
 
         AssetTableCollection Ctm_Collection = LocalizationEditorSettings.GetAssetTableCollection(TableName);
         if (Ctm_Collection == null)
@@ -73,8 +84,8 @@ public static class CowboyBackgroundTableSetup
         Debug.Log("[Fondos] Asset Table '" + TableName + "' lista (claves '" + KeyDay + "' y '" + KeyNight + "').");
     }
 
-    // Arma el fondo de noche a partir del de dia: lo oscurece y le suma el cielo nocturno //
-    private static bool GenerateNight(Sprite Spr_Day)
+    // Copia del fondo de dia oscurecida y azulada, con estrellas (sin luna) //
+    private static bool GenerateNight(string DayPath)
     {
         string Str_Full = Path.GetFullPath(DayPath);
         Texture2D Tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -83,44 +94,35 @@ public static class CowboyBackgroundTableSetup
             Debug.LogWarning("[Fondos] No se pudo leer el PNG del fondo de dia.");
             return false;
         }
-        int W = Tex.width, H = Tex.height;
         Color[] Px = Tex.GetPixels();
-        Color Tint = new Color(0.36f, 0.40f, 0.66f, 1f);
-        System.Random Rnd = new System.Random(7);
-        bool[] Star = new bool[W * H];
-        int Int_Stars = Mathf.Clamp(W * H / 2500, 80, 900);
-        for (int i = 0; i < Int_Stars; i++) Star[Rnd.Next(H / 2, H) * W + Rnd.Next(W)] = true;
-        float Mx = W * 0.82f, My = H * 0.80f, R = H * 0.07f;
-        for (int y = 0; y < H; y++)
+        Color Tint = new Color(0.32f, 0.36f, 0.60f, 1f);
+        for (int i = 0; i < Px.Length; i++)
         {
-            float t = y / (float)(H - 1);
-            Color Sky = new Color(0.03f, 0.05f, 0.16f, Mathf.Lerp(0.05f, 0.45f, t));
-            for (int x = 0; x < W; x++)
-            {
-                int i = y * W + x;
-                Color c = Px[i];
-                float a = c.a;
-                c = new Color(c.r * Tint.r, c.g * Tint.g, c.b * Tint.b, 1f);
-                c = Color.Lerp(c, new Color(Sky.r, Sky.g, Sky.b, 1f), Sky.a);
-                if (Star[i]) c = Color.Lerp(c, new Color(1f, 1f, 0.95f, 1f), 0.85f);
-                float d1 = Vector2.Distance(new Vector2(x, y), new Vector2(Mx, My));
-                float d2 = Vector2.Distance(new Vector2(x, y), new Vector2(Mx + R * 0.45f, My + R * 0.2f));
-                if (d1 <= R && d2 > R * 0.9f) c = new Color(1f, 0.96f, 0.80f, 1f);
-                else if (d1 <= R * 1.8f && d1 > R) c = Color.Lerp(c, new Color(1f, 0.96f, 0.8f, 1f), 0.18f * (1f - (d1 - R) / (R * 0.8f)));
-                c.a = a;
-                Px[i] = c;
-            }
+            Color c = Px[i];
+            Px[i] = new Color(c.r * Tint.r, c.g * Tint.g, c.b * Tint.b, c.a);
         }
+        // Estrellas en la mitad de arriba (semilla fija: siempre el mismo cielo). Sin luna //
+            int W = Tex.width, H = Tex.height;
+            System.Random Rnd = new System.Random(7);
+            int Int_Stars = Mathf.Clamp(W * H / 2500, 80, 900);
+            for (int i = 0; i < Int_Stars; i++)
+            {
+                int Idx = Rnd.Next(H / 2, H) * W + Rnd.Next(W);
+                float a = Px[Idx].a;
+                Color c = Color.Lerp(Px[Idx], new Color(1f, 1f, 0.95f, 1f), 0.5f + (float)Rnd.NextDouble() * 0.4f);
+                c.a = a;
+                Px[Idx] = c;
+            }
         Tex.SetPixels(Px);
         Tex.Apply();
-        Directory.CreateDirectory(Path.GetFullPath(NightDir));
-        File.WriteAllBytes(Path.GetFullPath(NightPath), Tex.EncodeToPNG());
+        Directory.CreateDirectory(Path.GetFullPath(FolderPath));
+        File.WriteAllBytes(Path.GetFullPath(GeneratedPath), Tex.EncodeToPNG());
         Object.DestroyImmediate(Tex);
-        AssetDatabase.ImportAsset(NightPath);
+        AssetDatabase.ImportAsset(GeneratedPath);
 
         // Mismo import que el de dia, asi se ve igual en la Image //
             TextureImporter Imp_Day = AssetImporter.GetAtPath(DayPath) as TextureImporter;
-            TextureImporter Imp = AssetImporter.GetAtPath(NightPath) as TextureImporter;
+            TextureImporter Imp = AssetImporter.GetAtPath(GeneratedPath) as TextureImporter;
             if (Imp == null) return false;
             Imp.textureType = TextureImporterType.Sprite;
             Imp.spriteImportMode = SpriteImportMode.Single;
@@ -133,8 +135,24 @@ public static class CowboyBackgroundTableSetup
                 Imp.textureCompression = Imp_Day.textureCompression;
             }
             Imp.SaveAndReimport();
-        Debug.Log("[Fondos] Generado " + NightPath);
+        Debug.Log("[Fondos] Generado " + GeneratedPath);
         return true;
+    }
+
+    // Se asegura de que la imagen se importe como Sprite (asi la acepta la tabla y la UI) //
+    private static Sprite LoadSprite(string Str_Path)
+    {
+        AssetDatabase.ImportAsset(Str_Path);
+        TextureImporter Imp = AssetImporter.GetAtPath(Str_Path) as TextureImporter;
+        if (Imp == null) return null;
+        if (Imp.textureType != TextureImporterType.Sprite || Imp.spriteImportMode != SpriteImportMode.Single)
+        {
+            Imp.textureType = TextureImporterType.Sprite;
+            Imp.spriteImportMode = SpriteImportMode.Single;
+            Imp.mipmapEnabled = false;
+            Imp.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(Str_Path);
     }
 }
 #endif

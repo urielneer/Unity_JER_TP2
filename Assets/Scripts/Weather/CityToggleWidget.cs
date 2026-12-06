@@ -6,7 +6,8 @@ using UnityEngine.UI;
 // ============================================================================================ //
 //  Selector de ciudad del clima (API)                                                          //
 // ============================================================================================ //
-//  - Boton abajo a la derecha, visible dentro de una sala (sala de espera y partida).          //
+//  - Boton abajo a la derecha, visible en la SALA DE ESPERA. En la partida no se muestra: el   //
+//    clima ya aparece en el HUD (mismo texto, WeatherService.DescribeCurrent) y se usa la C.   //
 //  - Click o tecla C: pasa a la otra ciudad (Buenos Aires <-> Tokio). En partida se usa la C   //
 //    porque el cursor esta oculto y el click dispara.                                          //
 //  - Lo puede usar cualquiera de los dos jugadores: se guarda en la sala ("wx.ci") y el        //
@@ -34,9 +35,10 @@ public class CityToggleWidget : MonoBehaviour
 
     private void Update()
     {
-        bool Bool_Show = PhotonNetwork.InRoom && DuelConfig.WeatherEnabled;
+        bool Bool_Active = PhotonNetwork.InRoom && DuelConfig.WeatherEnabled;
+        bool Bool_Show = Bool_Active && UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex == 0;
         if (_root != null && _root.activeSelf != Bool_Show) { _root.SetActive(Bool_Show); if (Bool_Show) Refresh(); }
-        if (!Bool_Show) return;
+        if (!Bool_Active) return;
         _cooldown -= Time.unscaledDeltaTime;
         Keyboard Kb = Keyboard.current;
         if (Kb != null && Kb.cKey.wasPressedThisFrame && !GameManager.IsTypingInUI()) Next();
@@ -53,11 +55,7 @@ public class CityToggleWidget : MonoBehaviour
     private void Refresh()
     {
         if (_label == null) return;
-        string Str_City = WeatherService.Cities[WeatherService.SelectedCityIndex].Name;
-        string Str_Time = "";
-        if (WeatherService.TryGetCurrent(out _, out _, out bool Bool_Day, out string Str_Shown) && Str_Shown == Str_City)
-            Str_Time = Bool_Day ? " · " + Loc.Get("ClimaDia", "Día") : " · " + Loc.Get("ClimaNoche", "Noche");
-        _label.text = $"{Loc.Get("ClimaCiudad", "Ciudad")}: {Str_City}{Str_Time}   [C] ⇄";
+        _label.text = WeatherService.DescribeCurrent() + "   " + WeatherService.ChangeCityHint;
     }
 
     private void Build()
@@ -78,7 +76,7 @@ public class CityToggleWidget : MonoBehaviour
         Rt.anchorMin = Rt.anchorMax = new Vector2(1f, 0f);
         Rt.pivot = new Vector2(1f, 0f);
         Rt.anchoredPosition = new Vector2(-20f, 20f);
-        Rt.sizeDelta = new Vector2(430f, 52f);
+        Rt.sizeDelta = new Vector2(620f, 52f);
         GObj_Btn.GetComponent<Image>().color = new Color(0.08f, 0.10f, 0.18f, 0.85f);
         GObj_Btn.GetComponent<Button>().onClick.AddListener(Next);
 

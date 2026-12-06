@@ -252,7 +252,7 @@ public class DuelHUD : MonoBehaviour
             _enemyLabel   = CreateLabel(_gameplayRoot.transform, "Enemy", 30, TextAlignmentOptions.TopRight, new Vector2(1f, 1f), new Vector2(-40f, -30f), new Vector2(700f, 110f), new Vector2(1f, 1f));
             _toastLabel   = CreateLabel(_gameplayRoot.transform, "Toast", 54, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, 160f), new Vector2(1400f, 80f));
             _hintLabel    = CreateLabel(_gameplayRoot.transform, "Hint", 26, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(1600f, 40f), new Vector2(0.5f, 0f));
-            _weatherLabel = CreateLabel(_gameplayRoot.transform, "Weather", 24, TextAlignmentOptions.BottomRight, new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(600f, 40f), new Vector2(1f, 0f));
+            _weatherLabel = CreateLabel(_gameplayRoot.transform, "Weather", 24, TextAlignmentOptions.BottomRight, new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(900f, 40f), new Vector2(1f, 0f));
             _scoreLabel   = CreateLabel(_gameplayRoot.transform, "Score", 28, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(1200f, 40f));
             _toastLabel.fontStyle = FontStyles.Bold;
 

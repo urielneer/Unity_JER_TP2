@@ -15,13 +15,6 @@ MonoBehaviour:
   m_GroupName: Localization-Assets-Shared
   m_GUID: f48b09df6ef044446b6cedd0dc52e8f5
   m_SerializeEntries:
-  - m_GUID: 380915e339399114bbed6bd7f54ba6a1
-    m_Address: Fondo_Noche
-    m_ReadOnly: 1
-    m_SerializedLabels:
-    - Locale-en
-    - Locale-es
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 58d3a99e3b44e90438b003f0851d6114
     m_Address: Assets/LocalizationTables/FondosClima Shared Data.asset
     m_ReadOnly: 1

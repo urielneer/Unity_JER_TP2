@@ -19,6 +19,29 @@ public class NetworkDebugPanel : MonoBehaviour
     private float _ping = 150, _jitter = 30, _loss = 0;
     private GUIStyle _label;
     private float _copied = -10f;
+    private float _cutStart;
+
+    // ---- Corte de conexion simulado ---- //
+    public static bool SimulatedCutActive
+    {
+        get
+        {
+            var Peer = PhotonNetwork.NetworkingClient?.LoadBalancingPeer;
+            return Peer != null && Peer.IsSimulationEnabled && Peer.NetworkSimulationSettings.IncomingLossPercentage >= 100 && Peer.NetworkSimulationSettings.OutgoingLossPercentage >= 100;
+        }
+    }
+    // SimulateConnectionLoss deja la perdida en 100 % para siempre: si no se apaga, la reconexion //
+    // tambien pierde todos los paquetes y nunca vuelve. Se llama apenas Photon detecta el corte. //
+    public static void EndSimulatedCut()
+    {
+        if (!SimulatedCutActive) return;
+        var Peer = PhotonNetwork.NetworkingClient.LoadBalancingPeer;
+        Peer.NetworkSimulationSettings.IncomingLossPercentage = 0;
+        Peer.NetworkSimulationSettings.OutgoingLossPercentage = 0;
+        Peer.IsSimulationEnabled = false;
+        if (NetworkLagSimulatorController.Instance != null) NetworkLagSimulatorController.Instance.Reapply(); // vuelve el Lag Simulator si estaba prendido //
+        Debug.Log("[NetworkDebugPanel] Fin del corte simulado: la red vuelve a funcionar y arranca la reconexion");
+    }
 
     // ---- Objeto propio: no depende de ningun manager. Si los managers se rompen, el panel sigue andando ---- //
     private static NetworkDebugPanel _self;
@@ -248,10 +271,15 @@ public class NetworkDebugPanel : MonoBehaviour
         GUI.enabled = PhotonNetwork.InRoom;
         if (GUILayout.Button("Simular corte de conexión (prueba de reconexión)"))
         {
+            // Pierde el 100 % de los paquetes: Photon detecta el corte por timeout (~10 s) como si se //
+            // hubiera caido internet, y ahi arranca la reconexion automatica //
             Debug.LogWarning("[NetworkDebugPanel] Simulando perdida de conexion");
+            _cutStart = Time.realtimeSinceStartup;
             PhotonNetwork.NetworkingClient.SimulateConnectionLoss(true);
         }
         GUI.enabled = true;
+        if (SimulatedCutActive)
+            GUILayout.Label($"<color=#ffcc66>Corte simulado: Photon lo detecta por timeout en unos {Mathf.Max(0, 10 - (int)(Time.realtimeSinceStartup - _cutStart))} s y despues reconecta solo.</color>", _label);
 
         GUILayout.Space(6);
         GUILayout.Label("<b>Live-Ops:</b> " + LiveOpsManager.LastStatus, _label);

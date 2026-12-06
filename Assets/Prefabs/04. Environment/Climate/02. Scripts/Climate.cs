@@ -9,8 +9,7 @@ using UnityEngine.UI;
 // (WeatherService) y lo muestra en el HUD. Es solo visual: no afecta el juego. //
 // FONDO DIA / NOCHE: los dos fondos salen de la Asset Table de Localization "FondosClima"   //
 // (claves FondoDia y FondoNoche, la crea Editor/CowboyBackgroundTableSetup.cs). Se pasa de   //
-// uno a otro con un fundido. Si la tabla no existe, de noche se tiñe el fondo y se dibuja    //
-// un cielo con estrellas por codigo.                                                          //
+// uno a otro con un fundido. Si la tabla no existe, de noche se oscurece y aparecen estrellas //
 public class Climate : MonoBehaviour
 {
     [SerializeField] private Graphic _overlay;      // Si queda vacio usa la Image del mismo objeto //
@@ -27,7 +26,7 @@ public class Climate : MonoBehaviour
     [Tooltip("Velocidad de la transicion dia <-> noche")]
     [SerializeField] private float _dayNightSpeed = 1.2f;
     private Sprite _originalBackground;
-    private Image _nightSky;          // estrellas + luna, dibujadas por codigo //
+    private Image _nightSky;          // capa de noche: el FondoNoche de la tabla (o un oscurecido) //
     private float _night;             // 0 = dia, 1 = noche (animado) //
     public const string BackgroundTable = "FondosClima";
     public const string KeyDay   = "FondoDia";
@@ -78,6 +77,7 @@ public class Climate : MonoBehaviour
     private void OnEnable()
     {
         WeatherService.OnWeatherChanged += Apply;
+        WeatherService.OnCityChanged += Apply;
         Apply();
         if (!_tableRequested && _background != null) { _tableRequested = true; StartCoroutine(LoadBackgroundsFromTable()); }
     }
@@ -114,6 +114,7 @@ public class Climate : MonoBehaviour
     private void OnDisable()
     {
         WeatherService.OnWeatherChanged -= Apply;
+        WeatherService.OnCityChanged -= Apply;
     }
 
     private void Apply()
@@ -125,8 +126,7 @@ public class Climate : MonoBehaviour
             if (_overlay != null) _overlay.color = _baseColor;
             if (DuelHUD.Exists)
             {
-                bool failed = Photon.Pun.PhotonNetwork.InRoom && Photon.Pun.PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue(WeatherService.KeyOk, out object o) && o is bool b && !b;
-                DuelHUD.Instance.SetWeather(failed ? Loc.Get("ClimaNoDisponible", "Clima no disponible") : "");
+                DuelHUD.Instance.SetWeather(DuelConfig.WeatherEnabled ? WeatherService.DescribeCurrent() + "   " + WeatherService.ChangeCityHint : "");
                 DuelHUD.Instance.Weather.SetKind(WeatherService.WeatherKind.Clear, false);
             }
             if (_background != null && _originalBackground != null) _background.sprite = _originalBackground;
@@ -146,8 +146,7 @@ public class Climate : MonoBehaviour
             if (!isDay) _baseColor = new Color(_baseColor.r * 0.4f, _baseColor.g * 0.4f, _baseColor.b * 0.6f, Mathf.Max(_baseColor.a, 0.35f));
         if (_overlay != null) _overlay.color = _baseColor;
         _nightTarget = isDay ? 0f : 1f;
-        string Str_Time = isDay ? Loc.Get("ClimaDia", "Día") : Loc.Get("ClimaNoche", "Noche");
-        DuelHUD.Instance.SetWeather($"{city}: {WeatherService.Describe(_kind)} {temp:0}°C · {Str_Time}");
+        DuelHUD.Instance.SetWeather(WeatherService.DescribeCurrent() + "   " + WeatherService.ChangeCityHint);
         // Lluvia / nieve animada //
             DuelHUD.Instance.Weather.SetKind(_kind, true);
         // Fondo segun clima (si asignaron sprites) //
@@ -179,7 +178,7 @@ public class Climate : MonoBehaviour
     }
 }
 
-// Cielo nocturno dibujado por codigo: degradado oscuro, estrellas y luna //
+// Respaldo si no hay tabla: degradado oscuro y estrellas encima del fondo (sin luna) //
 public static class NightSkyFactory
 {
     private static Sprite _cached;
@@ -196,7 +195,7 @@ public static class NightSkyFactory
                 Color c = new Color(0.03f, 0.05f, 0.16f, Mathf.Lerp(0.10f, 0.60f, t));
                 for (int x = 0; x < W; x++) Px[y * W + x] = c;
             }
-        // Estrellas (semilla fija: siempre el mismo cielo) //
+        // Estrellas (semilla fija: siempre el mismo cielo). Sin luna //
             System.Random Rnd = new System.Random(7);
             for (int i = 0; i < 140; i++)
             {
@@ -205,16 +204,6 @@ public static class NightSkyFactory
                 Px[y * W + x] = new Color(1f, 1f, 0.95f, a);
                 if (Rnd.Next(5) == 0 && x + 1 < W) Px[y * W + x + 1] = new Color(1f, 1f, 0.95f, a * 0.6f);
             }
-        // Luna en cuarto creciente arriba a la derecha //
-            float Mx = W * 0.82f, My = H * 0.80f, R = H * 0.09f;
-            for (int y = 0; y < H; y++)
-                for (int x = 0; x < W; x++)
-                {
-                    float d1 = Vector2.Distance(new Vector2(x, y), new Vector2(Mx, My));
-                    float d2 = Vector2.Distance(new Vector2(x, y), new Vector2(Mx + R * 0.45f, My + R * 0.2f));
-                    if (d1 <= R && d2 > R * 0.9f) Px[y * W + x] = new Color(1f, 0.96f, 0.80f, 1f);
-                    else if (d1 <= R * 1.6f && d1 > R) { Color g = Px[y * W + x]; Px[y * W + x] = Color.Lerp(g, new Color(1f, 0.96f, 0.8f, 0.5f), 0.25f * (1f - (d1 - R) / (R * 0.6f))); }
-                }
         Tex.SetPixels(Px);
         Tex.Apply();
         _cached = Sprite.Create(Tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);

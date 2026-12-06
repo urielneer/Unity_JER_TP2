@@ -190,6 +190,18 @@ public class WeatherService : MonoBehaviourPunCallbacks
         return true;
     }
 
+    // UN solo formato para mostrar el clima (lo usan el HUD y el boton de ciudad) //
+    public static string DescribeCurrent()
+    {
+        string Str_City = Cities[SelectedCityIndex].Name;
+        if (TryGetCurrent(out WeatherKind Kind, out float Temp, out bool Day, out string Shown) && Shown == Str_City)
+            return $"{Str_City}: {Describe(Kind)} {Temp:0}°C · {(Day ? Loc.Get("ClimaDia", "Día") : Loc.Get("ClimaNoche", "Noche"))}";
+        bool Failed = PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue(KeyOk, out object O) && O is bool B && !B;
+        if (Failed) return $"{Str_City}: {Loc.Get("ClimaNoDisponible", "Clima no disponible")}";
+        return Str_City + "...";   // consultando la API //
+    }
+    public static string ChangeCityHint => "[C] " + Loc.Get("ClimaCambiar", "Cambiar ciudad");
+
     public static string Describe(WeatherKind kind)
     {
         switch (kind)
